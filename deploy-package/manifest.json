@@ -1,0 +1,27 @@
+{
+  "id": "/km100-student-qr",
+  "name": "KM100 Student QR Attendance",
+  "short_name": "KM100 QR",
+  "description": "KM100 Web-Based Diploma Student QR Attendance & Roll-Call System for KM100 Skills & Training Center, Inc.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0f172a",
+  "theme_color": "#ea580c",
+  "categories": ["education", "productivity"],
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
