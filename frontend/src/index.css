@@ -1,0 +1,103 @@
+@import "tailwindcss";
+@import "../design-system/km100-student-qr/tokens.css";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --radius-md: 0.375rem;
+  --radius-lg: 0.5rem;
+  --radius-xl: 0.625rem;
+}
+
+@layer base {
+  html,
+  body {
+    font-family: var(--km-font-sans);
+    font-feature-settings: "zero" 0;
+    background-color: var(--km-bg);
+    color: var(--km-text);
+    caret-color: var(--km-primary);
+    overflow-x: clip;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  ::selection {
+    background-color: rgba(234, 88, 12, 0.18);
+    color: var(--km-text);
+  }
+
+  button,
+  a,
+  select,
+  input,
+  textarea {
+    touch-action: manipulation;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  select:focus-visible,
+  input:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid var(--km-primary);
+    outline-offset: 2px;
+  }
+}
+
+.font-mono,
+.font-mono-tabular {
+  font-family: var(--km-font-mono);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "zero" 0;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "zero" 0;
+}
+
+@keyframes workspaceEnter {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-workspace-enter {
+  animation: workspaceEnter 160ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-workspace-enter {
+    animation: none;
+  }
+}
+
+/* Front camera preview mirror only; rear camera and decoded canvas stay unmirrored */
+.video-mirror {
+  transform: scaleX(-1);
+}
+
+/* CR80 ID Card Print Layout (85.6mm x 53.98mm) */
+@media print {
+  body * {
+    visibility: hidden !important;
+  }
+  .cr80-print-area,
+  .cr80-print-area * {
+    visibility: visible !important;
+  }
+  .cr80-print-area {
+    position: fixed !important;
+    left: 50% !important;
+    top: 24px !important;
+    transform: translateX(-50%) !important;
+    box-shadow: none !important;
+    border: 1px solid #cbd5e1 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+}
