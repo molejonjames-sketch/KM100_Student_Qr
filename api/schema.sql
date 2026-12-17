@@ -38,6 +38,19 @@ CREATE TABLE IF NOT EXISTS `auth_tokens` (
     FOREIGN KEY (`user_id`) REFERENCES `profiles` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- 2b. Password Reset Tokens (SHA-256 hashed)
+CREATE TABLE IF NOT EXISTS `password_resets` (
+  `token_hash` CHAR(64) NOT NULL,
+  `user_id` CHAR(36) NOT NULL,
+  `expires_at` DATETIME NOT NULL,
+  `used_at` DATETIME NULL,
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`token_hash`),
+  KEY `idx_password_resets_user` (`user_id`),
+  CONSTRAINT `fk_password_resets_user`
+    FOREIGN KEY (`user_id`) REFERENCES `profiles` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- 3. Batch / Section Registry
 CREATE TABLE IF NOT EXISTS `batches` (
   `name` VARCHAR(120) NOT NULL,

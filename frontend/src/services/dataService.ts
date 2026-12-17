@@ -248,9 +248,26 @@ export async function sendPasswordResetEmail(email: string): Promise<void> {
   if (!cleanEmail) {
     throw new Error('Please enter your email address.');
   }
+  const appUrl = typeof window !== 'undefined' ? window.location.origin : undefined;
   await apiRequest('/auth/reset-password', {
     method: 'POST',
-    body: JSON.stringify({ email: cleanEmail }),
+    body: JSON.stringify({ email: cleanEmail, ...(appUrl ? { appUrl } : {}) }),
+  });
+}
+
+export async function completePasswordReset(
+  token: string,
+  newPassword: string
+): Promise<void> {
+  if (!token.trim()) {
+    throw new Error('Reset token is missing or invalid.');
+  }
+  if (newPassword.length < 6) {
+    throw new Error('Password must be at least 6 characters.');
+  }
+  await apiRequest('/auth/complete-reset', {
+    method: 'POST',
+    body: JSON.stringify({ token: token.trim(), newPassword }),
   });
 }
 

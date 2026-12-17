@@ -1,6 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import {
   checkHasApprovedAdmin,
+  completePasswordReset,
   createInitialAdminAccount,
   getCurrentUserProfile,
   requestInstructorAccount,
@@ -23,6 +24,13 @@ function detectRecoveryFromUrl(): boolean {
     hashParams.get('type') === 'recovery' ||
     searchParams.get('type') === 'recovery'
   );
+}
+
+function getRecoveryTokenFromUrl(): string | null {
+  if (typeof window === 'undefined') return null;
+  const searchParams = new URLSearchParams(window.location.search);
+  const token = searchParams.get('token')?.trim();
+  return token || null;
 }
 
 function clearRecoveryUrlParams(): void {
@@ -59,6 +67,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [hasApprovedAdmin, setHasApprovedAdmin] = useState<boolean>(true);
   const [isPasswordRecovery, setIsPasswordRecovery] = useState<boolean>(() =>
     detectRecoveryFromUrl()
+  );
+  const [recoveryToken, setRecoveryToken] = useState<string | null>(() =>
+    getRecoveryTokenFromUrl()
   );
   const [demoRecoveryEmail, setDemoRecoveryEmail] = useState<string | null>(null);
   const [authNotice, setAuthNotice] = useState<string | null>(null);
@@ -124,6 +135,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const updatePassword = useCallback(
     async (newPassword: string) => {
+      if (recoveryToken) {
+        await completePasswordReset(recoveryToken, newPassword);
+        clearRecoveryUrlParams();
+        setRecoveryToken(null);
+        setDemoRecoveryEmail(null);
+        setIsPasswordRecovery(false);
+        setAuthNotice('Password updated successfully. You can now sign in.');
+        return;
+      }
       await updateUserPassword(newPassword, demoRecoveryEmail ?? user?.email);
       clearRecoveryUrlParams();
       setDemoRecoveryEmail(null);
@@ -131,11 +151,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setAuthNotice('Password updated successfully.');
       await refreshProfile();
     },
-    [demoRecoveryEmail, user?.email, refreshProfile]
+    [recoveryToken, demoRecoveryEmail, user?.email, refreshProfile]
   );
 
   const cancelPasswordRecovery = useCallback(async () => {
     clearRecoveryUrlParams();
+    setRecoveryToken(null);
     setDemoRecoveryEmail(null);
     setIsPasswordRecovery(false);
     await signOutUser();

@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/auth.php';
+require_once __DIR__ . '/mailer.php';
 
 // CORS headers for Vite dev server and Laragon local origins
 $config = require __DIR__ . '/config.php';
@@ -175,7 +176,99 @@ try {
         if ($email === '') {
             json_error('Please enter your email address.', 400);
         }
-        // In local Laragon mode, we acknowledge the request cleanly without leaking account existence.
+
+        $smtpConfig = $config['smtp'] ?? [];
+        if (trim((string) ($smtpConfig['user'] ?? '')) === '' || (string) ($smtpConfig['pass'] ?? '') === '') {
+            json_error(
+                'Gmail SMTP is not configured yet. Create api/smtp.local.php from api/smtp.local.example.php with your Gmail App Password.',
+                503
+            );
+        }
+
+        $pdo->prepare('DELETE FROM password_resets WHERE expires_at <= UTC_TIMESTAMP() OR used_at IS NOT NULL')->execute();
+
+        $sel = $pdo->prepare('SELECT id, full_name, email FROM profiles WHERE LOWER(email) = ? LIMIT 1');
+        $sel->execute([$email]);
+        $account = $sel->fetch();
+
+        if ($account) {
+            $rawToken = bin2hex(random_bytes(32));
+            $tokenHash = hash('sha256', $rawToken);
+            $expiresAt = (new DateTimeImmutable('now', new DateTimeZone('UTC')))
+                ->modify('+30 minutes')
+                ->format('Y-m-d H:i:s');
+
+            $pdo->prepare('INSERT INTO password_resets (token_hash, user_id, expires_at) VALUES (?, ?, ?)')
+                ->execute([$tokenHash, $account['id'], $expiresAt]);
+
+            $requestedAppUrl = rtrim((string) ($body['appUrl'] ?? ''), '/');
+            $isAllowedAppUrl = $requestedAppUrl !== '' && (
+                preg_match('#^https?://(localhost|127\.0\.0\.1)(:\d+)?$#i', $requestedAppUrl) === 1
+                || in_array($requestedAppUrl, $config['allowed_origins'] ?? [], true)
+            );
+            $appUrl = $isAllowedAppUrl ? $requestedAppUrl : ($config['app_url'] ?? 'http://localhost:5173');
+            $resetLink = "{$appUrl}/?type=recovery&token=" . urlencode($rawToken);
+            $safeName = htmlspecialchars($account['full_name'], ENT_QUOTES, 'UTF-8');
+            $safeLink = htmlspecialchars($resetLink, ENT_QUOTES, 'UTF-8');
+
+            $htmlBody = "<div style=\"font-family:Inter,Arial,sans-serif;max-width:520px;margin:0 auto;padding:24px;color:#111827;\">"
+                . "<h2 style=\"margin:0 0 12px;font-size:18px;\">Reset Your KM100 Password</h2>"
+                . "<p style=\"margin:0 0 16px;font-size:14px;line-height:1.5;color:#4b5563;\">Hi {$safeName},</p>"
+                . "<p style=\"margin:0 0 20px;font-size:14px;line-height:1.5;color:#4b5563;\">Click the button below to set a new password for your KM100 Student QR Attendance account. This link expires in 30 minutes.</p>"
+                . "<p style=\"margin:0 0 24px;\"><a href=\"{$safeLink}\" style=\"display:inline-block;background:#c2410c;color:#ffffff;text-decoration:none;font-weight:600;font-size:14px;padding:10px 20px;border-radius:8px;\">Reset Password</a></p>"
+                . "<p style=\"margin:0;font-size:12px;color:#6b7280;\">If you did not request this, you can safely ignore this email.</p>"
+                . "</div>";
+
+            $textBody = "Hi {$account['full_name']},\n\n"
+                . "Reset your KM100 Student QR Attendance password using this link (valid for 30 minutes):\n"
+                . "{$resetLink}\n\n"
+                . "If you did not request this, you can safely ignore this email.\n";
+
+            send_smtp_email(
+                $smtpConfig,
+                $account['email'],
+                $account['full_name'],
+                'KM100 Student QR — Password Reset Link',
+                $htmlBody,
+                $textBody
+            );
+        }
+
+        json_response(['ok' => true]);
+    }
+
+    if ($method === 'POST' && $route === '/auth/complete-reset') {
+        $body = read_json_body();
+        $token = trim((string) ($body['token'] ?? ''));
+        $newPassword = (string) ($body['newPassword'] ?? '');
+
+        if ($token === '') {
+            json_error('Reset token is missing or invalid.', 400);
+        }
+        if (strlen($newPassword) < 6) {
+            json_error('Password must be at least 6 characters.', 400);
+        }
+
+        $tokenHash = hash('sha256', $token);
+        $sel = $pdo->prepare(
+            'SELECT user_id FROM password_resets
+             WHERE token_hash = ? AND used_at IS NULL AND expires_at > UTC_TIMESTAMP()
+             LIMIT 1'
+        );
+        $sel->execute([$tokenHash]);
+        $userId = $sel->fetchColumn();
+
+        if (!$userId) {
+            json_error('This password reset link is invalid or has expired. Please request a new one.', 400);
+        }
+
+        $hash = password_hash($newPassword, PASSWORD_DEFAULT);
+        $pdo->beginTransaction();
+        $pdo->prepare('UPDATE profiles SET password_hash = ? WHERE id = ?')->execute([$hash, $userId]);
+        $pdo->prepare('UPDATE password_resets SET used_at = UTC_TIMESTAMP() WHERE token_hash = ?')->execute([$tokenHash]);
+        $pdo->prepare('DELETE FROM auth_tokens WHERE user_id = ?')->execute([$userId]);
+        $pdo->commit();
+
         json_response(['ok' => true]);
     }
 
