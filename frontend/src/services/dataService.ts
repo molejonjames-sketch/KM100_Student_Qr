@@ -12,7 +12,7 @@ import type {
   YearLevel,
 } from '../types';
 import { computeSessionDurationMinutes } from '../utils/time';
-import { apiRequest, getAuthToken, setAuthToken } from './apiClient';
+import { API_BASE_URL, apiRequest, setAuthToken } from './apiClient';
 
 export interface AppDataBundle {
   students: Student[];
@@ -84,6 +84,7 @@ function normalizeProfile(raw: Partial<UserProfile>): UserProfile {
     full_name: raw.full_name ?? 'Staff User',
     role,
     approval_status: approval,
+    is_active: raw.is_active !== false,
     assigned_courses: Array.isArray(raw.assigned_courses) ? raw.assigned_courses : [],
     department: raw.department,
     photo_url: raw.photo_url ?? null,
@@ -96,14 +97,16 @@ function normalizeProfile(raw: Partial<UserProfile>): UserProfile {
 // ---------------------------------------------------------------------------
 
 export async function getCurrentUserProfile(): Promise<UserProfile | null> {
-  if (!getAuthToken()) return null;
   try {
-    const res = await apiRequest<{ profile: UserProfile | null }>('/auth/me');
-    if (!res.profile) {
+    const res = await apiRequest<{ user?: UserProfile | null; profile?: UserProfile | null }>(
+      '/auth/me'
+    );
+    const raw = res.profile ?? res.user ?? null;
+    if (!raw) {
       setAuthToken(null);
       return null;
     }
-    return normalizeProfile(res.profile);
+    return normalizeProfile(raw);
   } catch {
     setAuthToken(null);
     return null;
@@ -164,9 +167,9 @@ export async function requestInstructorAccount(
 
 export async function signOutUser(): Promise<void> {
   try {
-    if (getAuthToken()) {
-      await apiRequest('/auth/logout', { method: 'POST' });
-    }
+    await apiRequest('/auth/logout', { method: 'POST' });
+  } catch {
+    // Ignore logout transport errors so local state always clears
   } finally {
     setAuthToken(null);
   }
@@ -174,8 +177,10 @@ export async function signOutUser(): Promise<void> {
 
 export async function checkHasApprovedAdmin(): Promise<boolean> {
   try {
-    const res = await apiRequest<{ hasApprovedAdmin: boolean }>('/auth/has-admin');
-    return Boolean(res.hasApprovedAdmin);
+    const res = await apiRequest<{ hasAdmin?: boolean; hasApprovedAdmin?: boolean }>(
+      '/admin/bootstrap-status'
+    );
+    return Boolean(res.hasAdmin ?? res.hasApprovedAdmin);
   } catch {
     return true;
   }
@@ -193,10 +198,10 @@ export async function createInitialAdminAccount(
   if (password.length < 6) throw new Error('Password must be at least 6 characters.');
 
   const res = await apiRequest<{
-    token: string;
+    token?: string;
     profile: UserProfile;
     requiresEmailConfirmation: boolean;
-  }>('/auth/bootstrap-admin', {
+  }>('/admin/bootstrap-admin', {
     method: 'POST',
     body: JSON.stringify({ fullName, email: cleanEmail, password }),
   });
@@ -232,7 +237,7 @@ export async function createAdminAccountByAdmin(
   const res = await apiRequest<{
     profile: UserProfile;
     requiresEmailConfirmation: boolean;
-  }>('/auth/admin-create', {
+  }>('/admin/create-admin', {
     method: 'POST',
     body: JSON.stringify({ fullName, email: cleanEmail, password }),
   });
@@ -249,7 +254,7 @@ export async function sendPasswordResetEmail(email: string): Promise<void> {
     throw new Error('Please enter your email address.');
   }
   const appUrl = typeof window !== 'undefined' ? window.location.origin : undefined;
-  await apiRequest('/auth/reset-password', {
+  await apiRequest('/auth/forgot-password', {
     method: 'POST',
     body: JSON.stringify({ email: cleanEmail, ...(appUrl ? { appUrl } : {}) }),
   });
@@ -265,7 +270,7 @@ export async function completePasswordReset(
   if (newPassword.length < 6) {
     throw new Error('Password must be at least 6 characters.');
   }
-  await apiRequest('/auth/complete-reset', {
+  await apiRequest('/auth/reset-password', {
     method: 'POST',
     body: JSON.stringify({ token: token.trim(), newPassword }),
   });
@@ -333,17 +338,19 @@ export async function updateInstructorProfile(
     targetId: string;
     approval_status?: ApprovalStatus;
     assigned_courses?: ProgramCode[];
+    is_active?: boolean;
   },
   actor: UserProfile
 ): Promise<void> {
   if (actor.role !== 'admin') {
     throw new Error('Only Admin / Registrar accounts can review instructor requests.');
   }
-  await apiRequest(`/profiles/${encodeURIComponent(params.targetId)}`, {
+  await apiRequest(`/admin/approvals/${encodeURIComponent(params.targetId)}`, {
     method: 'PATCH',
     body: JSON.stringify({
       ...(params.approval_status !== undefined ? { approval_status: params.approval_status } : {}),
       ...(params.assigned_courses !== undefined ? { assigned_courses: params.assigned_courses } : {}),
+      ...(params.is_active !== undefined ? { is_active: params.is_active } : {}),
     }),
   });
 }
@@ -358,7 +365,7 @@ export async function deleteInstructorAccount(
   if (targetId === actor.id) {
     throw new Error('You cannot delete your own currently signed-in account.');
   }
-  await apiRequest(`/profiles/${encodeURIComponent(targetId)}`, {
+  await apiRequest(`/admin/approvals/${encodeURIComponent(targetId)}`, {
     method: 'DELETE',
   });
 }
@@ -373,7 +380,7 @@ export async function deleteAdminAccount(
   if (targetId === actor.id) {
     throw new Error('You cannot delete your own currently signed-in Admin account.');
   }
-  await apiRequest(`/profiles/${encodeURIComponent(targetId)}`, {
+  await apiRequest(`/admin/approvals/${encodeURIComponent(targetId)}`, {
     method: 'DELETE',
   });
 }
@@ -389,7 +396,7 @@ export async function adminResetStaffPassword(
   if (newPassword.length < 6) {
     throw new Error('Temporary password must be at least 6 characters.');
   }
-  await apiRequest(`/profiles/${encodeURIComponent(targetId)}/reset-password`, {
+  await apiRequest(`/admin/approvals/${encodeURIComponent(targetId)}/reset-password`, {
     method: 'POST',
     body: JSON.stringify({ newPassword }),
   });
@@ -398,7 +405,7 @@ export async function adminResetStaffPassword(
 export function subscribeToRealtimeUpdates(onChange: () => void): () => void {
   if (typeof window === 'undefined') return () => undefined;
   const intervalId = window.setInterval(() => {
-    if (document.visibilityState === 'visible' && getAuthToken()) {
+    if (document.visibilityState === 'visible') {
       onChange();
     }
   }, 15000);
@@ -576,13 +583,47 @@ export async function finalizeOrReopenSession(
   _actor: UserProfile,
   pendingStudentIdsToMarkAbsent: string[] = []
 ): Promise<void> {
-  await apiRequest(`/sessions/${encodeURIComponent(session.id)}/status`, {
+  await apiRequest(`/sessions/${encodeURIComponent(session.id)}/roll-call`, {
     method: 'PATCH',
     body: JSON.stringify({
       action,
       pendingStudentIdsToMarkAbsent,
     }),
   });
+}
+
+export async function scanStudentAttendance(params: {
+  session_id: string;
+  qr_token?: string;
+  student_code?: string;
+  student_id?: string;
+  scan_method?: ScanMethod;
+  remarks?: string;
+}): Promise<{ duplicate: boolean; attendance: SessionAttendance; student: Student }> {
+  return apiRequest<{ duplicate: boolean; attendance: SessionAttendance; student: Student }>(
+    '/scan',
+    {
+      method: 'POST',
+      body: JSON.stringify(params),
+    }
+  );
+}
+
+export function getExportCsvUrl(params: {
+  scope?: 'hours' | 'logs';
+  program_code?: ProgramCode | 'ALL';
+  startDate?: string;
+  endDate?: string;
+} = {}): string {
+  const qs = new URLSearchParams();
+  if (params.scope) qs.set('scope', params.scope);
+  if (params.program_code && params.program_code !== 'ALL') {
+    qs.set('program_code', params.program_code);
+  }
+  if (params.startDate) qs.set('startDate', params.startDate);
+  if (params.endDate) qs.set('endDate', params.endDate);
+  const query = qs.toString();
+  return `${API_BASE_URL}/export${query ? `?${query}` : ''}`;
 }
 
 export async function deleteClassSession(

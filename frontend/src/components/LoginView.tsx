@@ -186,22 +186,25 @@ export function LoginView() {
                 </button>
               </div>
               <h2 className="text-base font-bold text-[var(--km-text)]">
-                Initial Admin Setup
+                Primary Admin Setup
               </h2>
+              <p className="mt-1 text-xs text-[var(--km-text-muted)]">
+                No accounts exist yet. The first account created or signed in becomes the Primary Admin.
+              </p>
             </div>
           ) : (
             <>
               {!hasApprovedAdmin && (
                 <div className="mb-4 flex items-center justify-between gap-2 rounded-lg border border-orange-200 dark:border-orange-900/60 bg-orange-50 dark:bg-orange-950/40 px-3 py-2 text-xs">
                   <span className="font-medium text-orange-900 dark:text-orange-200">
-                    No Admin account configured yet.
+                    No users yet — first sign-in automatically becomes the Primary Admin.
                   </span>
                   <button
                     type="button"
                     onClick={() => switchMode('setup-admin')}
                     className="font-bold text-[var(--km-primary)] dark:text-orange-300 hover:underline cursor-pointer shrink-0"
                   >
-                    Initial Admin Setup
+                    Setup Form
                   </button>
                 </div>
               )}
@@ -238,9 +241,9 @@ export function LoginView() {
               <div className="flex items-start gap-2">
                 <Database className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
                 <div>
-                  <p className="font-semibold">Local IndexedDB Demo Mode Active</p>
+                  <p className="font-semibold">Local Demo Mode Active</p>
                   <p className="mt-0.5 text-amber-800/90 dark:text-amber-300/90">
-                    Supabase environment variables are not configured. Data persists locally.
+                    Running in offline local storage mode.
                   </p>
                 </div>
               </div>

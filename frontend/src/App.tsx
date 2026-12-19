@@ -41,6 +41,7 @@ function AppGate() {
   }
 
   if (
+    user.is_active === false ||
     user.approval_status === 'rejected' ||
     (user.role === 'instructor' && user.approval_status !== 'approved')
   ) {

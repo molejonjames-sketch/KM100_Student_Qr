@@ -99,6 +99,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setAuthNotice(null);
     const profile = await signInWithPassword(email, password);
     setUser(profile);
+    if (profile.role === 'admin' && profile.approval_status === 'approved') {
+      setHasApprovedAdmin(true);
+    }
     return profile;
   }, []);
 

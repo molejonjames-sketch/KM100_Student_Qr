@@ -1,6 +1,8 @@
 const env = import.meta.env as Record<string, string | undefined>;
 
-export const API_BASE_URL = (env.VITE_API_BASE_URL?.trim() || '/api').replace(/\/+$/, '');
+export const API_BASE_URL = (
+  env.VITE_API_BASE_URL?.trim() || '/KM100_Student_Qr/api'
+).replace(/\/+$/, '');
 
 const TOKEN_STORAGE_KEY = 'km100-student-qr:token';
 
@@ -42,6 +44,7 @@ export async function apiRequest<T>(
   const url = `${API_BASE_URL}${path.startsWith('/') ? path : `/${path}`}`;
   const response = await fetch(url, {
     ...options,
+    credentials: 'include',
     headers,
   });
 
@@ -54,13 +57,16 @@ export async function apiRequest<T>(
       if (!response.ok) {
         throw new Error(`Server error (${response.status}): ${text.slice(0, 160)}`);
       }
-      throw new Error('Invalid JSON response from Laragon backend.');
+      throw new Error('Invalid JSON response from Laragon PHP backend.');
     }
   }
 
   if (!response.ok) {
     const errMsg =
-      data && typeof data === 'object' && 'error' in data && typeof (data as { error?: unknown }).error === 'string'
+      data &&
+      typeof data === 'object' &&
+      'error' in data &&
+      typeof (data as { error?: unknown }).error === 'string'
         ? (data as { error: string }).error
         : `Request failed with status ${response.status}`;
     throw new Error(errMsg);

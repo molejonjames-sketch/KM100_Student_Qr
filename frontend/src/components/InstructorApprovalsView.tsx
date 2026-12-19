@@ -31,6 +31,7 @@ interface InstructorApprovalsViewProps {
     targetId: string;
     approval_status?: ApprovalStatus;
     assigned_courses?: ProgramCode[];
+    is_active?: boolean;
   }) => Promise<void>;
   onDeleteInstructor: (instructor: UserProfile) => Promise<void>;
   onDeleteAdmin: (admin: UserProfile) => Promise<void>;
@@ -134,7 +135,24 @@ export function InstructorApprovalsView({
   const handleStatusChange = async (targetId: string, approval_status: ApprovalStatus) => {
     setBusyId(targetId);
     try {
-      await onUpdateInstructor({ targetId, approval_status });
+      await onUpdateInstructor({
+        targetId,
+        approval_status,
+        is_active: approval_status === 'approved',
+      });
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const handleToggleActive = async (account: UserProfile) => {
+    setBusyId(account.id);
+    try {
+      const nextActive = account.is_active === false;
+      await onUpdateInstructor({
+        targetId: account.id,
+        is_active: nextActive,
+      });
     } finally {
       setBusyId(null);
     }
@@ -387,14 +405,21 @@ export function InstructorApprovalsView({
                         </td>
 
                         <td className="px-3 py-3 whitespace-nowrap">
-                          <span
-                            className={`inline-flex items-center gap-1 rounded px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${statusBadge}`}
-                          >
-                            {account.approval_status === 'pending' && (
-                              <Clock className="h-3 w-3" />
+                          <div className="flex items-center gap-1.5">
+                            <span
+                              className={`inline-flex items-center gap-1 rounded px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${statusBadge}`}
+                            >
+                              {account.approval_status === 'pending' && (
+                                <Clock className="h-3 w-3" />
+                              )}
+                              {account.approval_status}
+                            </span>
+                            {account.is_active === false && (
+                              <span className="inline-flex items-center rounded bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide">
+                                Inactive
+                              </span>
                             )}
-                            {account.approval_status}
-                          </span>
+                          </div>
                         </td>
 
                         <td className="px-4 py-3 whitespace-nowrap">
@@ -436,7 +461,7 @@ export function InstructorApprovalsView({
                                 </button>
                               )}
 
-                              {account.approval_status !== 'rejected' && (
+                              {account.approval_status === 'pending' && (
                                 <button
                                   type="button"
                                   disabled={isBusy}
@@ -444,10 +469,28 @@ export function InstructorApprovalsView({
                                   className="inline-flex h-8 items-center gap-1 rounded-md border border-amber-200 dark:border-amber-900/60 bg-amber-50 dark:bg-amber-950/40 hover:bg-amber-100 dark:hover:bg-amber-900/50 disabled:opacity-50 px-2.5 text-[11px] font-semibold text-amber-800 dark:text-amber-300 cursor-pointer"
                                 >
                                   <XCircle className="h-3.5 w-3.5" />
+                                  <span>Reject</span>
+                                </button>
+                              )}
+
+                              {account.approval_status === 'approved' && (
+                                <button
+                                  type="button"
+                                  disabled={isBusy}
+                                  onClick={() => void handleToggleActive(account)}
+                                  className={`inline-flex h-8 items-center gap-1 rounded-md border px-2.5 text-[11px] font-semibold disabled:opacity-50 cursor-pointer ${
+                                    account.is_active === false
+                                      ? 'border-emerald-200 dark:border-emerald-900/60 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/50'
+                                      : 'border-amber-200 dark:border-amber-900/60 bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-900/50'
+                                  }`}
+                                >
+                                  {account.is_active === false ? (
+                                    <CheckCircle2 className="h-3.5 w-3.5" />
+                                  ) : (
+                                    <XCircle className="h-3.5 w-3.5" />
+                                  )}
                                   <span>
-                                    {account.approval_status === 'approved'
-                                      ? 'Deactivate'
-                                      : 'Reject'}
+                                    {account.is_active === false ? 'Activate' : 'Deactivate'}
                                   </span>
                                 </button>
                               )}

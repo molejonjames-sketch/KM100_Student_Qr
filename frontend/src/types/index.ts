@@ -36,6 +36,7 @@ export interface UserProfile {
   full_name: string;
   role: UserRole;
   approval_status: ApprovalStatus;
+  is_active?: boolean;
   assigned_courses: ProgramCode[];
   department?: string;
   photo_url?: string | null;

@@ -1,42 +1,33 @@
-# KM100 Web-Based Diploma Student QR Attendance & Roll-Call System
+# KM100 Web-Based Diploma Student QR Attendance & Roll-Call System (Frontend)
 
 **App Slug:** `km100-student-qr`  
 **Organization:** KM100 Skills & Training Center, Inc.
 
-A mobile-first, responsive PWA built with React, Vite, Tailwind CSS, and Supabase (with automatic IndexedDB / `localStorage` demo fallback when Supabase environment variables are not configured).
+A mobile-first, responsive PWA built with React, Vite, and Tailwind CSS, backed by a Laragon PHP (PDO) + MySQL/MariaDB API (`../api/` and `../database/schema.sql`).
 
 ## Features
 
-- **Supabase Auth + RBAC (`admin` & `instructor`):**
-  - **Admin / Registrar:** Full access to Dashboard KPIs, Student Registration & QR Badge Issuance, 7 Diploma Programs & Batch management, Student Directory (with search/filter, editing, and cascading deletion), Class QR Scan & Roll Call, Attendance & Training Hours Logs, and Excel (`.xlsx`) / CSV exports.
-  - **Instructor:** Focused access to start/select class sessions, run live multi-camera QR scan-in, review class rosters, perform manual roll call (`Present`, `Late`, `Absent`, `Excused` with remarks), finalize/reopen sessions, and export roll-call reports without destructive admin-only deletions.
-  - **Diploma Students:** Do not require login accounts; they simply scan their QR badges in class.
+- **Session-Based PHP Auth + RBAC (`admin` & `instructor`):**
+  - **First-Time Admin Bootstrap:** Automatically prompts for initial Admin setup only when 0 approved admins exist.
+  - **Admin / Registrar:** Dashboard KPIs, Student Registration & QR Badge Issuance, 7 Diploma Programs & Batch management, Student Directory, Class QR Scan & Roll Call, Attendance & Training Hours Logs, Staff Approvals (approve/reject/assign courses/toggle active), and Excel (`.xlsx`) / CSV exports.
+  - **Instructor:** Request access with assigned diploma programs (pending admin approval), start/select class sessions, run live multi-camera QR scan-in, perform manual roll call (`Present`, `Late`, `Absent`, `Excused`), finalize/reopen sessions, and export roll-call reports.
 - **7 Preloaded 3-Year Diploma Programs:** `DROT`, `DCAT`, `DHT`, `DTT`, `DEET`, `DECET`, `DCET` across `1st Year`, `2nd Year`, `3rd Year` and custom Batches/Sections.
-- **CR80 Printable Pass & 1000×1000 Branded QR PNG:** Auto-generated `KM100-STU-xxx` codes, unique security tokens, photo upload, printable CR80 ID pass view, and downloadable 1000×1000 PNG QR badges.
-- **Multi-Camera Live QR Scanner & Roll Call:** Front/rear camera switching (mirrored preview only on front camera; unmirrored rear & QR frame decoding), torch toggle when supported, QR image upload fallback, manual student code entry, audio/visual confirmation cues, anti-duplicate session protection, and `Asia/Manila` (UTC+8) late detection.
+- **CR80 Printable Pass & 1000×1000 Branded QR PNG:** Auto-generated `KM100-STU-xxx` codes, unique `KM100QR-*` security tokens, photo upload, printable CR80 ID pass view, and downloadable 1000×1000 PNG QR badges.
 - **Training Hours (`Xh Ym`) & Exports:** Accumulated hours across `Today`, `This Week`, and `Monthly` views in `Asia/Manila`, plus `.xlsx` and `.csv` exports.
-- **PWA & Vercel Ready:** Includes `public/manifest.json`, `public/sw.js`, 192×192 and 512×512 icons, and `vercel.json`.
 
-## Setup
+## Laragon Setup
 
-1. Install dependencies:
+1. Start **Apache** and **MySQL** in Laragon.
+2. Import [`../database/schema.sql`](../database/schema.sql) into MySQL/MariaDB.
+3. Copy [`../.env.example`](../.env.example) to `../.env` and configure `DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASS`.
+4. Install dependencies and run Vite (proxies `/KM100_Student_Qr/api` to Laragon Apache) or build into `dist/`:
    ```bash
    npm install
-   ```
-2. (Optional) Configure Supabase by copying `.env.example` to `.env.local` and adding:
-   - `VITE_KM100_STUDENT_QR_SUPABASE_URL`
-   - `VITE_KM100_STUDENT_QR_SUPABASE_ANON_KEY`
-   Run [`supabase/schema.sql`](./supabase/schema.sql) in the Supabase SQL Editor to create `profiles`, `students`, `class_sessions`, `session_attendance`, triggers, and RLS policies.
-3. Run locally:
-   ```bash
    npm run dev
    ```
-4. Build & test:
+5. Build & test:
    ```bash
    npm test
    npm run build
    ```
-
-## Demo Credentials (When Supabase Env Vars Are Omitted)
-- **Admin / Registrar:** `admin@km100.edu.ph` / `km100admin`
-- **Class Instructor:** `instructor@km100.edu.ph` / `km100trainer`
+   To point the frontend at a custom API path, set `VITE_API_BASE_URL` (defaults to `/KM100_Student_Qr/api`).

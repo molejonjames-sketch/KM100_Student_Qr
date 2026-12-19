@@ -305,6 +305,7 @@ export function WorkspaceShell({ user }: WorkspaceShellProps) {
     targetId: string;
     approval_status?: ApprovalStatus;
     assigned_courses?: ProgramCode[];
+    is_active?: boolean;
   }) => {
     await runAction(async () => {
       await updateInstructorProfile(params, user);

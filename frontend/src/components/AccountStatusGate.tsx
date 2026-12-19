@@ -12,7 +12,7 @@ export function AccountStatusGate({ user }: AccountStatusGateProps) {
   const { signOut, refreshProfile } = useAuth();
   const [checking, setChecking] = useState(false);
 
-  const isRejected = user.approval_status === 'rejected';
+  const isRejected = user.approval_status === 'rejected' || user.is_active === false;
 
   const handleRefresh = async () => {
     setChecking(true);
