@@ -5,7 +5,7 @@ import tailwindcss from '@tailwindcss/vite';
 const LARAGON_ORIGIN =
   process.env.VITE_LARAGON_ORIGIN?.trim() || 'http://127.0.0.1';
 const LARAGON_API_TARGET =
-  process.env.VITE_LARAGON_URL?.trim() || `${LARAGON_ORIGIN}/KM100_Student_Qr`;
+  process.env.VITE_LARAGON_URL?.trim() || `${LARAGON_ORIGIN}/km100-student-qr`;
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
@@ -24,7 +24,7 @@ export default defineConfig({
     port: 5173,
     host: true,
     proxy: {
-      '/KM100_Student_Qr/api': {
+      '/km100-student-qr/api': {
         target: LARAGON_ORIGIN,
         changeOrigin: true,
       },

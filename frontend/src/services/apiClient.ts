@@ -1,7 +1,7 @@
 const env = import.meta.env as Record<string, string | undefined>;
 
 export const API_BASE_URL = (
-  env.VITE_API_BASE_URL?.trim() || '/KM100_Student_Qr/api'
+  env.VITE_API_BASE_URL?.trim() || '/api'
 ).replace(/\/+$/, '');
 
 const TOKEN_STORAGE_KEY = 'km100-student-qr:token';
