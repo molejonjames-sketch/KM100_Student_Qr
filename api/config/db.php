@@ -116,6 +116,11 @@ function ensure_nfc_schema(PDO $pdo): void
     if ($scanCol && isset($scanCol['Type']) && !str_contains((string) $scanCol['Type'], "'nfc'")) {
         $pdo->exec("ALTER TABLE `session_attendance` MODIFY COLUMN `scan_method` ENUM('qr', 'nfc', 'manual_code', 'roll_call') NOT NULL DEFAULT 'roll_call'");
     }
+
+    $hasSchedDays = (bool) $pdo->query("SHOW COLUMNS FROM `class_sessions` LIKE 'schedule_days'")->fetchColumn();
+    if (!$hasSchedDays) {
+        $pdo->exec("ALTER TABLE `class_sessions` ADD COLUMN `schedule_days` VARCHAR(64) NULL AFTER `session_date`");
+    }
 }
 
 function ensure_database_schema(PDO $pdo, string $dbName): void
@@ -410,6 +415,9 @@ function normalize_session(array $row): array
     return [
         'id' => $row['id'],
         'session_date' => $row['session_date'],
+        'schedule_days' => !empty($row['schedule_days'])
+            ? array_values(array_filter(explode(',', (string) $row['schedule_days'])))
+            : [],
         'program_code' => $row['program_code'],
         'year_level' => $row['year_level'],
         'batch_section' => $row['batch_section'],

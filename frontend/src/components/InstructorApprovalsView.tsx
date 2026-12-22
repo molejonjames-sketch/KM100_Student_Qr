@@ -22,6 +22,7 @@ import { DIPLOMA_PROGRAMS, PROGRAM_MAP } from '../constants/programs';
 import type { AdminAccountPayload, AdminCreationResult } from '../services/dataService';
 import type { ApprovalStatus, ProgramCode, UserProfile } from '../types';
 import { formatManilaDateTime } from '../utils/time';
+import { InstructorSubjectsDrawer } from './InstructorSubjectsDrawer';
 import { ModalDialog } from './ModalDialog';
 
 interface InstructorApprovalsViewProps {
@@ -56,6 +57,7 @@ export function InstructorApprovalsView({
   const [editingCoursesId, setEditingCoursesId] = useState<string | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<UserProfile | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [drawerInstructor, setDrawerInstructor] = useState<UserProfile | null>(null);
 
   // Create Admin Modal state
   const [createOpen, setCreateOpen] = useState(false);
@@ -77,6 +79,12 @@ export function InstructorApprovalsView({
   const pendingCount = useMemo(
     () =>
       profiles.filter((p) => p.role === 'instructor' && p.approval_status === 'pending').length,
+    [profiles]
+  );
+
+  const instructorCount = useMemo(
+    () =>
+      profiles.filter((p) => p.role === 'instructor' && p.approval_status === 'approved').length,
     [profiles]
   );
 
@@ -284,7 +292,7 @@ export function InstructorApprovalsView({
             [
               ['all', `All (${profiles.length})`],
               ['pending', `Pending (${pendingCount})`],
-              ['approved', 'Approved'],
+              ['approved', `Instructors (${instructorCount})`],
               ['rejected', 'Rejected'],
               ['admin', `Admins (${adminCount})`],
             ] as const
@@ -352,7 +360,16 @@ export function InstructorApprovalsView({
 
                   return (
                     <Fragment key={account.id}>
-                      <tr className="hover:bg-[var(--km-surface-muted)]/50 transition-colors">
+                      <tr
+                        onClick={
+                          isAdminAccount ? undefined : () => setDrawerInstructor(account)
+                        }
+                        className={
+                          isAdminAccount
+                            ? 'hover:bg-[var(--km-surface-muted)]/50 transition-colors'
+                            : 'hover:bg-slate-50 dark:hover:bg-[var(--km-surface-muted)]/60 cursor-pointer transition-colors'
+                        }
+                      >
                         <td className="px-4 py-3">
                           <div className="flex items-center gap-2">
                             <p className="font-semibold text-[var(--km-text)]">
@@ -422,7 +439,10 @@ export function InstructorApprovalsView({
                           </div>
                         </td>
 
-                        <td className="px-4 py-3 whitespace-nowrap">
+                        <td
+                          className="px-4 py-3 whitespace-nowrap"
+                          onClick={(e) => e.stopPropagation()}
+                        >
                           {isAdminAccount ? (
                             account.id === primaryAdminId ? (
                               <div className="text-right text-[11px] font-semibold text-[var(--km-text-muted)]">
@@ -453,7 +473,10 @@ export function InstructorApprovalsView({
                                 <button
                                   type="button"
                                   disabled={isBusy}
-                                  onClick={() => void handleStatusChange(account.id, 'approved')}
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    void handleStatusChange(account.id, 'approved');
+                                  }}
                                   className="inline-flex h-8 items-center gap-1 rounded-md bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 px-2.5 text-[11px] font-semibold text-white cursor-pointer"
                                 >
                                   <CheckCircle2 className="h-3.5 w-3.5" />
@@ -465,7 +488,10 @@ export function InstructorApprovalsView({
                                 <button
                                   type="button"
                                   disabled={isBusy}
-                                  onClick={() => void handleStatusChange(account.id, 'rejected')}
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    void handleStatusChange(account.id, 'rejected');
+                                  }}
                                   className="inline-flex h-8 items-center gap-1 rounded-md border border-amber-200 dark:border-amber-900/60 bg-amber-50 dark:bg-amber-950/40 hover:bg-amber-100 dark:hover:bg-amber-900/50 disabled:opacity-50 px-2.5 text-[11px] font-semibold text-amber-800 dark:text-amber-300 cursor-pointer"
                                 >
                                   <XCircle className="h-3.5 w-3.5" />
@@ -477,7 +503,10 @@ export function InstructorApprovalsView({
                                 <button
                                   type="button"
                                   disabled={isBusy}
-                                  onClick={() => void handleToggleActive(account)}
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    void handleToggleActive(account);
+                                  }}
                                   className={`inline-flex h-8 items-center gap-1 rounded-md border px-2.5 text-[11px] font-semibold disabled:opacity-50 cursor-pointer ${
                                     account.is_active === false
                                       ? 'border-emerald-200 dark:border-emerald-900/60 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/50'
@@ -498,9 +527,10 @@ export function InstructorApprovalsView({
                               <button
                                 type="button"
                                 disabled={isBusy}
-                                onClick={() =>
-                                  setEditingCoursesId(isEditingCourses ? null : account.id)
-                                }
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setEditingCoursesId(isEditingCourses ? null : account.id);
+                                }}
                                 className={`inline-flex h-8 items-center gap-1 rounded-md border px-2.5 text-[11px] font-semibold cursor-pointer ${
                                   isEditingCourses
                                     ? 'border-[var(--km-primary)] bg-orange-50 dark:bg-orange-950/40 text-[var(--km-primary)]'
@@ -518,7 +548,8 @@ export function InstructorApprovalsView({
                               <button
                                 type="button"
                                 disabled={isBusy}
-                                onClick={() => {
+                                onClick={(e) => {
+                                  e.stopPropagation();
                                   setResetTarget(account);
                                   setResetPasswordValue('');
                                   setResetError(null);
@@ -534,7 +565,10 @@ export function InstructorApprovalsView({
                               <button
                                 type="button"
                                 disabled={isBusy}
-                                onClick={() => setDeleteTarget(account)}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setDeleteTarget(account);
+                                }}
                                 aria-label={`Delete ${account.full_name}`}
                                 title="Delete Instructor Account"
                                 className="inline-flex h-9 w-9 sm:h-8 sm:w-8 items-center justify-center rounded-md border border-rose-200 dark:border-rose-900/60 bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-900/50 disabled:opacity-50 cursor-pointer"
@@ -857,6 +891,13 @@ export function InstructorApprovalsView({
             </div>
           </form>
         </ModalDialog>
+      )}
+
+      {drawerInstructor && (
+        <InstructorSubjectsDrawer
+          instructor={drawerInstructor}
+          onClose={() => setDrawerInstructor(null)}
+        />
       )}
     </div>
   );

@@ -135,6 +135,7 @@ CREATE TABLE IF NOT EXISTS `students` (
 CREATE TABLE IF NOT EXISTS `class_sessions` (
   `id` CHAR(36) NOT NULL,
   `session_date` DATE NOT NULL,
+  `schedule_days` VARCHAR(64) NULL,
   `program_code` VARCHAR(16) NOT NULL,
   `year_level` ENUM('1st Year', '2nd Year', '3rd Year') NOT NULL,
   `batch_section` VARCHAR(120) NOT NULL,

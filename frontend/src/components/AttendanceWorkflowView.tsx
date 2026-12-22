@@ -42,6 +42,17 @@ import {
 } from '../utils/time';
 import { QrScannerPanel, type ScanFeedback } from './QrScannerPanel';
 
+const SCHEDULE_DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] as const;
+
+function getShortDayFromYmd(ymd: string): (typeof SCHEDULE_DAYS)[number] {
+  const [y, m, d] = ymd.split('-').map(Number);
+  if (!y || !m || !d) return 'Mon';
+  const dt = new Date(Date.UTC(y, m - 1, d, 12, 0, 0));
+  const jsDay = dt.getUTCDay(); // 0=Sun..6=Sat
+  const idx = jsDay === 0 ? 6 : jsDay - 1;
+  return SCHEDULE_DAYS[idx];
+}
+
 interface AttendanceWorkflowViewProps {
   user: UserProfile;
   students: Student[];
@@ -109,6 +120,13 @@ export function AttendanceWorkflowView({
   }, [user]);
 
   const [sessionDate, setSessionDate] = useState(today);
+  const [scheduleDays, setScheduleDays] = useState<string[]>(() => [getShortDayFromYmd(today)]);
+
+  const toggleScheduleDay = (day: string) => {
+    setScheduleDays((prev) =>
+      prev.includes(day) ? prev.filter((d) => d !== day) : [...prev, day]
+    );
+  };
   const [programCode, setProgramCode] = useState<ProgramCode>(
     availablePrograms[0]?.code ?? 'DCET'
   );
@@ -299,6 +317,7 @@ export function AttendanceWorkflowView({
     try {
       const created = await onCreateSession({
         session_date: sessionDate,
+        schedule_days: scheduleDays,
         program_code: programCode,
         year_level: yearLevel,
         batch_section: batchSection,
@@ -564,6 +583,32 @@ export function AttendanceWorkflowView({
                     </option>
                   ))}
                 </select>
+              </div>
+            </div>
+
+            <div>
+              <span className="block text-[11px] font-semibold text-[var(--km-text)] mb-1.5">
+                Schedule Days (Select one or more)
+              </span>
+              <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Schedule days">
+                {SCHEDULE_DAYS.map((day) => {
+                  const selected = scheduleDays.includes(day);
+                  return (
+                    <button
+                      key={day}
+                      type="button"
+                      aria-pressed={selected}
+                      onClick={() => toggleScheduleDay(day)}
+                      className={`rounded-md border px-2.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                        selected
+                          ? 'border-[var(--km-primary)] bg-[var(--km-primary)] text-white'
+                          : 'border-[var(--km-border-strong)] bg-[var(--km-surface)] text-[var(--km-text-muted)] hover:border-[var(--km-primary)] hover:text-[var(--km-text)]'
+                      }`}
+                    >
+                      {day}
+                    </button>
+                  );
+                })}
               </div>
             </div>
 

@@ -63,6 +63,7 @@ export interface Student {
 export interface ClassSession {
   id: string;
   session_date: string; // YYYY-MM-DD in Asia/Manila
+  schedule_days?: string[]; // e.g. ['Mon', 'Wed', 'Fri']
   program_code: ProgramCode;
   year_level: YearLevel;
   batch_section: string;

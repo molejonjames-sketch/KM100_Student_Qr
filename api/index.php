@@ -641,6 +641,73 @@ try {
         json_response(['profiles' => $profiles, 'users' => $profiles]);
     }
 
+    if ($method === 'GET' && preg_match('#^/(?:staff|profiles)/([^/]+)/subjects$#', $route, $m)) {
+        require_admin($pdo);
+        $targetId = $m[1];
+        $uStmt = $pdo->prepare('SELECT id, full_name FROM users WHERE id = ? LIMIT 1');
+        $uStmt->execute([$targetId]);
+        $targetUser = $uStmt->fetch();
+        if (!$targetUser) {
+            json_error('Staff account not found.', 404);
+        }
+
+        $sessStmt = $pdo->prepare(
+            "SELECT * FROM class_sessions
+             WHERE instructor_id = ?
+                OR ((instructor_id IS NULL OR instructor_id = '') AND LOWER(TRIM(instructor_name)) = LOWER(TRIM(?)))
+             ORDER BY session_date DESC, COALESCE(start_time, '23:59') ASC"
+        );
+        $sessStmt->execute([$targetId, (string) $targetUser['full_name']]);
+        $sessionRows = $sessStmt->fetchAll();
+
+        $cohortCounts = [];
+        $cRows = $pdo->query(
+            "SELECT program_code, year_level, batch_section, COUNT(*) AS cnt
+             FROM students
+             WHERE status = 'Active'
+             GROUP BY program_code, year_level, batch_section"
+        )->fetchAll();
+        foreach ($cRows as $c) {
+            $key = $c['program_code'] . '|' . $c['year_level'] . '|' . $c['batch_section'];
+            $cohortCounts[$key] = (int) $c['cnt'];
+        }
+
+        $tz = new DateTimeZone('Asia/Manila');
+        $subjects = [];
+        foreach ($sessionRows as $s) {
+            $dayName = '';
+            $dayShort = '';
+            if (!empty($s['session_date'])) {
+                $dt = DateTimeImmutable::createFromFormat('Y-m-d', (string) $s['session_date'], $tz);
+                if ($dt !== false) {
+                    $dayName = $dt->format('l');
+                    $dayShort = $dt->format('D');
+                }
+            }
+            $cKey = $s['program_code'] . '|' . $s['year_level'] . '|' . $s['batch_section'];
+            $subjects[] = [
+                'id' => $s['id'],
+                'subject_title' => $s['subject_title'],
+                'program_code' => $s['program_code'],
+                'year_level' => $s['year_level'],
+                'batch_section' => $s['batch_section'],
+                'session_date' => $s['session_date'],
+                'schedule_days' => !empty($s['schedule_days'])
+                    ? array_values(array_filter(explode(',', (string) $s['schedule_days'])))
+                    : [],
+                'day_name' => $dayName,
+                'day_short' => $dayShort,
+                'start_time' => $s['start_time'] ?? null,
+                'end_time' => $s['end_time'] ?? null,
+                'duration_minutes' => (int) ($s['duration_minutes'] ?? 0),
+                'status' => $s['status'],
+                'enrolled_count' => $cohortCounts[$cKey] ?? 0,
+            ];
+        }
+
+        json_response(['subjects' => $subjects]);
+    }
+
     if (
         in_array($method, ['PATCH', 'POST'], true)
         && preg_match('#^/(?:admin/approvals|approvals|profiles)/([^/]+)$#', $route, $m)
@@ -1070,15 +1137,23 @@ try {
         $duration = (int) ($body['duration_minutes'] ?? 180);
         if ($duration <= 0) $duration = 180;
         $instructorId = $actor['role'] === 'instructor' ? $actor['id'] : ($body['instructor_id'] ?? $actor['id']);
+        $validDays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+        $rawDays = is_array($body['schedule_days'] ?? null) ? $body['schedule_days'] : [];
+        $cleanDays = array_values(array_unique(array_filter(
+            array_map(static fn($d) => ucfirst(strtolower(substr(trim((string) $d), 0, 3))), $rawDays),
+            static fn($d) => in_array($d, $validDays, true)
+        )));
+        $scheduleDaysStr = count($cleanDays) > 0 ? implode(',', $cleanDays) : null;
 
         $stmt = $pdo->prepare(
             'INSERT INTO class_sessions
-             (id, session_date, program_code, year_level, batch_section, subject_title, start_time, end_time, grace_minutes, duration_minutes, instructor_id, instructor_name, status)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+             (id, session_date, schedule_days, program_code, year_level, batch_section, subject_title, start_time, end_time, grace_minutes, duration_minutes, instructor_id, instructor_name, status)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
         );
         $stmt->execute([
             $id,
             $body['session_date'],
+            $scheduleDaysStr,
             $programCode,
             $body['year_level'],
             $batchSection,

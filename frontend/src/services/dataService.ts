@@ -59,6 +59,7 @@ export interface StudentPayload {
 
 export interface SessionPayload {
   session_date: string;
+  schedule_days?: string[];
   program_code: ProgramCode;
   year_level: YearLevel;
   batch_section: string;
@@ -661,6 +662,32 @@ export async function fetchStudentTodaySchedule(
     `/students/${encodeURIComponent(student.id)}/today-schedule?date=${encodeURIComponent(dateYmd)}`
   );
   return res.items ?? [];
+}
+
+export interface InstructorSubjectItem {
+  id: string;
+  subject_title: string;
+  program_code: ProgramCode;
+  year_level: YearLevel;
+  batch_section: string;
+  session_date: string;
+  schedule_days?: string[];
+  day_name: string;
+  day_short: string;
+  start_time?: string | null;
+  end_time?: string | null;
+  duration_minutes: number;
+  status: 'open' | 'finalized';
+  enrolled_count: number;
+}
+
+export async function fetchInstructorSubjects(
+  instructorId: string
+): Promise<InstructorSubjectItem[]> {
+  const res = await apiRequest<{ subjects: InstructorSubjectItem[] }>(
+    `/staff/${encodeURIComponent(instructorId)}/subjects`
+  );
+  return res.subjects ?? [];
 }
 
 export async function fetchSemesterAttendanceData(params: {
