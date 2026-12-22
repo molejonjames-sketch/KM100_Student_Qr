@@ -33,8 +33,13 @@ export function resolveStudentFromScanValue(
   let candidate = trimmed;
   if (trimmed.startsWith('{') && trimmed.endsWith('}')) {
     try {
-      const parsed = JSON.parse(trimmed) as { qr_token?: string; token?: string; student_code?: string };
-      candidate = parsed.qr_token ?? parsed.token ?? parsed.student_code ?? trimmed;
+      const parsed = JSON.parse(trimmed) as {
+        qr_token?: string;
+        token?: string;
+        student_code?: string;
+        nfc_uid?: string;
+      };
+      candidate = parsed.nfc_uid ?? parsed.qr_token ?? parsed.token ?? parsed.student_code ?? trimmed;
     } catch {
       // Keep raw trimmed string
     }
@@ -44,7 +49,8 @@ export function resolveStudentFromScanValue(
   return students.find(
     (s) =>
       s.qr_token.toUpperCase() === normalized ||
-      s.student_code.toUpperCase() === normalized
+      s.student_code.toUpperCase() === normalized ||
+      (s.nfc_uid ? s.nfc_uid.toUpperCase() === normalized : false)
   );
 }
 

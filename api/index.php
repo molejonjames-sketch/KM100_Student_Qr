@@ -863,6 +863,7 @@ try {
         $id = uuid_v4();
         $emailVal = isset($body['email']) && trim((string) $body['email']) !== '' ? trim((string) $body['email']) : null;
         $contactVal = isset($body['contact_number']) && trim((string) $body['contact_number']) !== '' ? trim((string) $body['contact_number']) : null;
+        $nfcUidVal = isset($body['nfc_uid']) && trim((string) $body['nfc_uid']) !== '' ? strtoupper(trim((string) $body['nfc_uid'])) : null;
 
         $inserted = false;
         for ($attempt = 0; $attempt < 3; $attempt++) {
@@ -871,13 +872,14 @@ try {
                 $nextCode = compute_next_student_code($pdo);
                 $qrToken = generate_qr_token();
                 $stmt = $pdo->prepare(
-                    'INSERT INTO students (id, student_code, qr_token, full_name, program_code, year_level, batch_section, status, photo_url, email, contact_number)
-                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+                    'INSERT INTO students (id, student_code, qr_token, nfc_uid, full_name, program_code, year_level, batch_section, status, photo_url, email, contact_number)
+                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
                 );
                 $stmt->execute([
                     $id,
                     $nextCode,
                     $qrToken,
+                    $nfcUidVal,
                     $fullName,
                     $programCode,
                     $yearLevel,
@@ -894,6 +896,9 @@ try {
             } catch (PDOException $ex) {
                 if ($pdo->inTransaction()) {
                     $pdo->rollBack();
+                }
+                if ($ex->getCode() === '23000' && str_contains($ex->getMessage(), 'uq_students_nfc_uid')) {
+                    json_error('This NFC Card UID is already assigned to another student.', 409);
                 }
                 if ($ex->getCode() === '23000' && $attempt < 2) {
                     continue;
@@ -915,7 +920,7 @@ try {
         $studentId = $m[1];
         $body = read_json_body();
 
-        $allowed = ['full_name', 'program_code', 'year_level', 'batch_section', 'status', 'photo_url', 'email', 'contact_number'];
+        $allowed = ['full_name', 'program_code', 'year_level', 'batch_section', 'status', 'photo_url', 'email', 'contact_number', 'nfc_uid'];
         $fields = [];
         $params = [];
         foreach ($allowed as $col) {
@@ -929,6 +934,9 @@ try {
                             json_error('Invalid diploma program code.', 400);
                         }
                     }
+                    if ($col === 'nfc_uid') {
+                        $val = $val === '' ? null : strtoupper($val);
+                    }
                     if (($col === 'email' || $col === 'contact_number') && $val === '') {
                         $val = null;
                     }
@@ -940,7 +948,14 @@ try {
 
         if (count($fields) > 0) {
             $params[] = $studentId;
-            $pdo->prepare('UPDATE students SET ' . implode(', ', $fields) . ' WHERE id = ?')->execute($params);
+            try {
+                $pdo->prepare('UPDATE students SET ' . implode(', ', $fields) . ' WHERE id = ?')->execute($params);
+            } catch (PDOException $ex) {
+                if ($ex->getCode() === '23000' && str_contains($ex->getMessage(), 'uq_students_nfc_uid')) {
+                    json_error('This NFC Card UID is already assigned to another student.', 409);
+                }
+                throw $ex;
+            }
         }
 
         if (!empty($body['batch_section'])) {
@@ -1114,27 +1129,32 @@ try {
         }
 
         $qrToken = trim((string) ($body['qr_token'] ?? ''));
+        $nfcUid = trim((string) ($body['nfc_uid'] ?? ''));
         $studentCode = trim((string) ($body['student_code'] ?? ''));
         $studentId = trim((string) ($body['student_id'] ?? ''));
-        $scanMethod = in_array((string) ($body['scan_method'] ?? 'qr'), ['qr', 'manual_code', 'roll_call'], true)
+        $scanMethod = in_array((string) ($body['scan_method'] ?? 'qr'), ['qr', 'nfc', 'manual_code', 'roll_call'], true)
             ? (string) ($body['scan_method'] ?? 'qr')
             : 'qr';
 
         $studentRow = null;
-        if ($qrToken !== '') {
-            $s = $pdo->prepare('SELECT * FROM students WHERE qr_token = ? LIMIT 1');
-            $s->execute([$qrToken]);
+        if ($nfcUid !== '') {
+            $s = $pdo->prepare('SELECT * FROM students WHERE UPPER(nfc_uid) = UPPER(?) LIMIT 1');
+            $s->execute([$nfcUid]);
+            $studentRow = $s->fetch();
+        } elseif ($qrToken !== '') {
+            $s = $pdo->prepare('SELECT * FROM students WHERE qr_token = ? OR UPPER(nfc_uid) = UPPER(?) LIMIT 1');
+            $s->execute([$qrToken, $qrToken]);
             $studentRow = $s->fetch();
         } elseif ($studentCode !== '') {
-            $s = $pdo->prepare('SELECT * FROM students WHERE UPPER(student_code) = UPPER(?) LIMIT 1');
-            $s->execute([$studentCode]);
+            $s = $pdo->prepare('SELECT * FROM students WHERE UPPER(student_code) = UPPER(?) OR UPPER(nfc_uid) = UPPER(?) LIMIT 1');
+            $s->execute([$studentCode, $studentCode]);
             $studentRow = $s->fetch();
         } elseif ($studentId !== '') {
             $s = $pdo->prepare('SELECT * FROM students WHERE id = ? LIMIT 1');
             $s->execute([$studentId]);
             $studentRow = $s->fetch();
         } else {
-            json_error('Provide qr_token, student_code, or student_id.', 400);
+            json_error('Provide nfc_uid, qr_token, student_code, or student_id.', 400);
         }
 
         if (!$studentRow) {

@@ -33,6 +33,7 @@ export function StudentFormModal({
   const [status, setStatus] = useState<StudentStatus>(initialStudent?.status ?? 'Active');
   const [email, setEmail] = useState(initialStudent?.email ?? '');
   const [contactNumber, setContactNumber] = useState(initialStudent?.contact_number ?? '');
+  const [nfcUid, setNfcUid] = useState(initialStudent?.nfc_uid ?? '');
   const [photoUrl, setPhotoUrl] = useState<string | null>(initialStudent?.photo_url ?? null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -71,6 +72,7 @@ export function StudentFormModal({
           year_level: yearLevel,
           batch_section: resolvedBatch,
           status,
+          nfc_uid: nfcUid.trim().toUpperCase() || null,
           photo_url: photoUrl,
           email: email.trim() || null,
           contact_number: contactNumber.trim() || null,
@@ -309,6 +311,26 @@ export function StudentFormModal({
                 className="w-full rounded-lg border border-[var(--km-border-strong)] bg-[var(--km-surface)] px-3 py-2 text-base sm:text-sm text-[var(--km-text)] placeholder-slate-500 dark:placeholder-slate-400 focus:border-[var(--km-primary)]"
               />
             </div>
+          </div>
+
+          <div>
+            <label htmlFor="stu-nfc-uid" className="block text-xs font-semibold text-[var(--km-text)] mb-1">
+              NFC Card UID (Optional)
+            </label>
+            <input
+              id="stu-nfc-uid"
+              type="text"
+              value={nfcUid}
+              onChange={(e) => setNfcUid(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') e.preventDefault();
+              }}
+              placeholder="Tap NFC card on reader or enter UID (e.g., 04A1B2C3)"
+              className="w-full rounded-lg border border-[var(--km-border-strong)] bg-[var(--km-surface)] px-3 py-2 text-base sm:text-sm font-mono-tabular uppercase text-[var(--km-text)] placeholder:normal-case placeholder:font-sans placeholder:text-[var(--km-text-muted)] focus:border-[var(--km-primary)]"
+            />
+            <p className="mt-1 text-[11px] text-[var(--km-text-muted)]">
+              Click this field and tap the student&apos;s NFC card on your USB reader to bind its UID automatically.
+            </p>
           </div>
 
           <div className="flex items-center justify-end gap-2 border-t border-[var(--km-border)] pt-4">

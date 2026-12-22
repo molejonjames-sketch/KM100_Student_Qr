@@ -375,7 +375,12 @@ export function AttendanceWorkflowView({
     }
 
     const existing = attendanceByStudent.get(student.id);
-    if (existing && (existing.scan_method === 'qr' || existing.scan_method === 'manual_code')) {
+    if (
+      existing &&
+      (existing.scan_method === 'qr' ||
+        existing.scan_method === 'nfc' ||
+        existing.scan_method === 'manual_code')
+    ) {
       playScanCue('duplicate', soundEnabled);
       setLastFeedback({
         type: 'duplicate',

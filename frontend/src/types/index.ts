@@ -17,7 +17,7 @@ export type StudentStatus = 'Active' | 'Inactive';
 
 export type AttendanceStatus = 'Present' | 'Late' | 'Absent' | 'Excused';
 
-export type ScanMethod = 'qr' | 'manual_code' | 'roll_call';
+export type ScanMethod = 'qr' | 'nfc' | 'manual_code' | 'roll_call';
 
 export type SessionStatus = 'open' | 'finalized';
 
@@ -47,6 +47,7 @@ export interface Student {
   id: string;
   student_code: string;
   qr_token: string;
+  nfc_uid?: string | null;
   full_name: string;
   program_code: ProgramCode;
   year_level: YearLevel;

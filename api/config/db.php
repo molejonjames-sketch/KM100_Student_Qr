@@ -105,10 +105,24 @@ function get_api_config(): array
     return $config;
 }
 
+function ensure_nfc_schema(PDO $pdo): void
+{
+    $hasNfcCol = (bool) $pdo->query("SHOW COLUMNS FROM `students` LIKE 'nfc_uid'")->fetchColumn();
+    if (!$hasNfcCol) {
+        $pdo->exec("ALTER TABLE `students` ADD COLUMN `nfc_uid` VARCHAR(64) NULL AFTER `qr_token`, ADD UNIQUE KEY `uq_students_nfc_uid` (`nfc_uid`)");
+    }
+
+    $scanCol = $pdo->query("SHOW COLUMNS FROM `session_attendance` LIKE 'scan_method'")->fetch();
+    if ($scanCol && isset($scanCol['Type']) && !str_contains((string) $scanCol['Type'], "'nfc'")) {
+        $pdo->exec("ALTER TABLE `session_attendance` MODIFY COLUMN `scan_method` ENUM('qr', 'nfc', 'manual_code', 'roll_call') NOT NULL DEFAULT 'roll_call'");
+    }
+}
+
 function ensure_database_schema(PDO $pdo, string $dbName): void
 {
     $hasUsers = (bool) $pdo->query("SHOW TABLES LIKE 'users'")->fetchColumn();
     if ($hasUsers) {
+        ensure_nfc_schema($pdo);
         return;
     }
 
@@ -377,6 +391,7 @@ function normalize_student(array $row): array
         'id' => $row['id'],
         'student_code' => $row['student_code'],
         'qr_token' => $row['qr_token'],
+        'nfc_uid' => $row['nfc_uid'] ?? null,
         'full_name' => $row['full_name'],
         'program_code' => $row['program_code'],
         'year_level' => $row['year_level'],

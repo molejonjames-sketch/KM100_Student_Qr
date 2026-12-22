@@ -6,6 +6,7 @@ import {
   Flashlight,
   ImageUp,
   Keyboard,
+  Nfc,
   RefreshCw,
   SwitchCamera,
   Volume2,
@@ -99,6 +100,17 @@ export function QrScannerPanel({
   const [reticleFlash, setReticleFlash] = useState<'present' | 'late' | 'duplicate' | 'error' | null>(null);
   const [manualCode, setManualCode] = useState('');
   const [submittingManual, setSubmittingManual] = useState(false);
+  const nfcInputRef = useRef<HTMLInputElement | null>(null);
+  const [nfcValue, setNfcValue] = useState('');
+  const [nfcFocused, setNfcFocused] = useState(false);
+  const [submittingNfc, setSubmittingNfc] = useState(false);
+  const [scanMode, setScanMode] = useState<'qr' | 'nfc'>(() => {
+    try {
+      return localStorage.getItem('km100_scanner_mode') === 'nfc' ? 'nfc' : 'qr';
+    } catch {
+      return 'qr';
+    }
+  });
 
   const activeDeviceLabel =
     devices.find((d) => d.deviceId === selectedDeviceId)?.label ?? '';
@@ -346,11 +358,23 @@ export function QrScannerPanel({
     };
   }, [cameraActive, disabled, handleDecodedPayload]);
 
-  // Stop camera on unmount or when session becomes disabled/finalized
+  // Stop camera on unmount or when session becomes disabled/finalized or in NFC mode
   useEffect(() => {
-    if (disabled) stopCamera();
+    if (disabled || scanMode === 'nfc') stopCamera();
     return () => stopCamera();
-  }, [disabled, stopCamera]);
+  }, [disabled, scanMode, stopCamera]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('km100_scanner_mode', scanMode);
+    } catch {
+      // Ignore storage errors
+    }
+    if (scanMode === 'nfc' && !disabled) {
+      const id = window.setTimeout(() => nfcInputRef.current?.focus(), 60);
+      return () => window.clearTimeout(id);
+    }
+  }, [scanMode, disabled]);
 
   const handleSwitchFacing = () => {
     const nextFacing = facingMode === 'environment' ? 'user' : 'environment';
@@ -443,6 +467,30 @@ export function QrScannerPanel({
     }
   };
 
+  const handleNfcSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = nfcValue.trim();
+    if (!trimmed || disabled || submittingNfc) return;
+    const now = Date.now();
+    if (
+      lastDecodedRef.current.value === trimmed &&
+      now - lastDecodedRef.current.at < DUPLICATE_COOLDOWN_MS
+    ) {
+      setNfcValue('');
+      nfcInputRef.current?.focus();
+      return;
+    }
+    lastDecodedRef.current = { value: trimmed, at: now };
+    setSubmittingNfc(true);
+    setNfcValue('');
+    try {
+      await onScanValue(trimmed, 'nfc');
+    } finally {
+      setSubmittingNfc(false);
+      window.setTimeout(() => nfcInputRef.current?.focus(), 20);
+    }
+  };
+
   const reticleBorderClass =
     reticleFlash === 'present'
       ? 'border-emerald-400'
@@ -458,12 +506,46 @@ export function QrScannerPanel({
     <div className="rounded-xl border border-[var(--km-border)] bg-[var(--km-surface)] p-4 space-y-3.5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <h3 className="text-sm font-bold text-[var(--km-text)]">
-            Camera Scanner
-          </h3>
-          {cameraActive && (
+          <div
+            role="group"
+            aria-label="Check-in scanner mode"
+            className="inline-flex rounded-lg border border-[var(--km-border)] bg-[var(--km-surface-muted)] p-0.5"
+          >
+            <button
+              type="button"
+              onClick={() => setScanMode('qr')}
+              aria-pressed={scanMode === 'qr'}
+              className={`inline-flex h-7 items-center gap-1.5 rounded-md px-2.5 text-xs font-semibold transition-colors cursor-pointer ${
+                scanMode === 'qr'
+                  ? 'bg-[var(--km-surface)] text-[var(--km-text)] shadow-xs'
+                  : 'text-[var(--km-text-muted)] hover:text-[var(--km-text)]'
+              }`}
+            >
+              <Camera className="h-3.5 w-3.5" />
+              <span>Camera QR</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setScanMode('nfc')}
+              aria-pressed={scanMode === 'nfc'}
+              className={`inline-flex h-7 items-center gap-1.5 rounded-md px-2.5 text-xs font-semibold transition-colors cursor-pointer ${
+                scanMode === 'nfc'
+                  ? 'bg-[var(--km-surface)] text-[var(--km-text)] shadow-xs'
+                  : 'text-[var(--km-text-muted)] hover:text-[var(--km-text)]'
+              }`}
+            >
+              <Nfc className="h-3.5 w-3.5 text-[var(--km-primary)]" />
+              <span>NFC Tap</span>
+            </button>
+          </div>
+          {scanMode === 'qr' && cameraActive && (
             <span className="rounded border border-emerald-200 dark:border-emerald-900/60 bg-emerald-50 dark:bg-emerald-950/40 px-1.5 py-0.5 font-mono-tabular text-[10px] font-semibold text-emerald-700 dark:text-emerald-300">
               Active
+            </span>
+          )}
+          {scanMode === 'nfc' && !disabled && nfcFocused && (
+            <span className="rounded border border-emerald-200 dark:border-emerald-900/60 bg-emerald-50 dark:bg-emerald-950/40 px-1.5 py-0.5 font-mono-tabular text-[10px] font-semibold text-emerald-700 dark:text-emerald-300">
+              Reader Ready
             </span>
           )}
         </div>
@@ -474,17 +556,17 @@ export function QrScannerPanel({
             onClick={onToggleSound}
             aria-label={soundEnabled ? 'Mute scan sounds' : 'Enable scan sounds'}
             title={soundEnabled ? 'Mute scan sounds' : 'Enable scan sounds'}
-            className="inline-flex h-8 items-center gap-1 rounded-lg border border-[var(--km-border-strong)] bg-[var(--km-surface-muted)] px-2.5 text-xs font-medium text-[var(--km-text)] hover:bg-slate-200 dark:hover:bg-slate-700 cursor-pointer"
+            className="inline-flex h-8 items-center gap-1 rounded-lg border border-[var(--km-border-strong)] bg-[var(--km-surface-muted)] px-2.5 text-xs font-medium text-[var(--km-text)] hover:bg-[var(--km-surface)] cursor-pointer"
           >
             {soundEnabled ? (
               <Volume2 className="h-3.5 w-3.5 text-orange-600 dark:text-orange-400" />
             ) : (
-              <VolumeX className="h-3.5 w-3.5 text-slate-400" />
+              <VolumeX className="h-3.5 w-3.5 text-[var(--km-text-muted)]" />
             )}
             <span className="hidden sm:inline">{soundEnabled ? 'Sound On' : 'Muted'}</span>
           </button>
 
-          {cameraActive && torchSupported && (
+          {scanMode === 'qr' && cameraActive && torchSupported && (
             <button
               type="button"
               onClick={() => void handleToggleTorch()}
@@ -499,22 +581,24 @@ export function QrScannerPanel({
             </button>
           )}
 
-          <button
-            type="button"
-            disabled={disabled || startingCamera}
-            onClick={handleSwitchFacing}
-            aria-label="Switch Front or Rear Camera"
-            title="Switch Front / Rear Camera"
-            className="inline-flex h-8 items-center gap-1 rounded-lg border border-[var(--km-border-strong)] bg-[var(--km-surface-muted)] px-2.5 text-xs font-medium text-[var(--km-text)] hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-50 cursor-pointer"
-          >
-            <SwitchCamera className="h-3.5 w-3.5" />
-            <span>{facingMode === 'environment' ? 'Rear' : 'Front'}</span>
-          </button>
+          {scanMode === 'qr' && (
+            <button
+              type="button"
+              disabled={disabled || startingCamera}
+              onClick={handleSwitchFacing}
+              aria-label="Switch Front or Rear Camera"
+              title="Switch Front / Rear Camera"
+              className="inline-flex h-8 items-center gap-1 rounded-lg border border-[var(--km-border-strong)] bg-[var(--km-surface-muted)] px-2.5 text-xs font-medium text-[var(--km-text)] hover:bg-[var(--km-surface)] disabled:opacity-50 cursor-pointer"
+            >
+              <SwitchCamera className="h-3.5 w-3.5" />
+              <span>{facingMode === 'environment' ? 'Rear' : 'Front'}</span>
+            </button>
+          )}
         </div>
       </div>
 
       {/* Camera selector if multiple cameras */}
-      {devices.length > 1 && (
+      {scanMode === 'qr' && devices.length > 1 && (
         <select
           aria-label="Select camera device"
           value={selectedDeviceId}
@@ -529,8 +613,57 @@ export function QrScannerPanel({
         </select>
       )}
 
-      {/* Video Viewport */}
-      <div className="relative aspect-[4/3] sm:aspect-video w-full overflow-hidden rounded-xl border border-[var(--km-border)] bg-[#0a0e17] flex items-center justify-center">
+      {scanMode === 'nfc' ? (
+        <form
+          onSubmit={handleNfcSubmit}
+          onClick={() => nfcInputRef.current?.focus()}
+          className={`rounded-xl border-2 border-dashed p-5 text-center transition-colors ${
+            disabled
+              ? 'border-[var(--km-border)] bg-[var(--km-surface-muted)]/40 opacity-60'
+              : nfcFocused
+              ? 'border-emerald-500/70 bg-emerald-50/40 dark:bg-emerald-950/20'
+              : 'border-[var(--km-border-strong)] bg-[var(--km-surface-muted)]/40 cursor-pointer'
+          }`}
+        >
+          <div className="mx-auto mb-2.5 flex h-12 w-12 items-center justify-center rounded-full bg-[var(--km-primary)]/10 text-[var(--km-primary)]">
+            <Nfc className="h-6 w-6" />
+          </div>
+          <p className="text-sm font-bold text-[var(--km-text)]">
+            {disabled
+              ? 'Session Finalized'
+              : nfcFocused
+              ? 'Ready — Tap NFC Card on Reader'
+              : 'Click Here to Activate NFC Reader'}
+          </p>
+          <p className="mt-1 text-xs text-[var(--km-text-muted)]">
+            USB NFC readers automatically type the Card UID and submit check-in.
+          </p>
+          <div className="mt-3 flex items-center gap-2 max-w-sm mx-auto">
+            <input
+              ref={nfcInputRef}
+              type="text"
+              aria-label="NFC Card UID input"
+              disabled={disabled}
+              value={nfcValue}
+              onFocus={() => setNfcFocused(true)}
+              onBlur={() => setNfcFocused(false)}
+              onChange={(e) => setNfcValue(e.target.value)}
+              placeholder="Waiting for NFC card tap…"
+              className="w-full h-10 rounded-lg border border-[var(--km-border-strong)] bg-[var(--km-surface)] px-3 text-center text-base sm:text-xs font-mono-tabular uppercase text-[var(--km-text)] placeholder:normal-case placeholder:font-sans placeholder:text-[var(--km-text-muted)] focus:border-[var(--km-primary)]"
+            />
+            <button
+              type="submit"
+              disabled={disabled || submittingNfc || !nfcValue.trim()}
+              className="h-10 shrink-0 rounded-lg bg-[var(--km-primary)] hover:bg-[var(--km-primary-hover)] disabled:opacity-50 px-3.5 text-xs font-semibold text-white cursor-pointer"
+            >
+              Tap In
+            </button>
+          </div>
+        </form>
+      ) : (
+        <>
+          {/* Video Viewport */}
+          <div className="relative aspect-[4/3] sm:aspect-video w-full overflow-hidden rounded-xl border border-[var(--km-border)] bg-[#0a0e17] flex items-center justify-center">
         <video
           ref={videoRef}
           muted
@@ -616,6 +749,8 @@ export function QrScannerPanel({
             <span>Retry</span>
           </button>
         </div>
+      )}
+        </>
       )}
 
       {/* Visual Scan Feedback */}

@@ -51,6 +51,7 @@ export interface StudentPayload {
   year_level: YearLevel;
   batch_section: string;
   status: StudentStatus;
+  nfc_uid?: string | null;
   photo_url?: string | null;
   email?: string | null;
   contact_number?: string | null;
@@ -595,6 +596,7 @@ export async function finalizeOrReopenSession(
 export async function scanStudentAttendance(params: {
   session_id: string;
   qr_token?: string;
+  nfc_uid?: string;
   student_code?: string;
   student_id?: string;
   scan_method?: ScanMethod;
