@@ -31,6 +31,7 @@ import {
   renameBatchSection,
   resetDemoDatabase,
   subscribeToRealtimeUpdates,
+  updateClassSession,
   updateInstructorProfile,
   updateStudent,
   upsertAttendanceRecord,
@@ -267,6 +268,21 @@ export function WorkspaceShell({ user }: WorkspaceShellProps) {
     const created = await createClassSession(payload);
     await loadData();
     return created;
+  };
+
+  const handleUpdateSession = async (
+    sessionId: string,
+    payload: {
+      subject_title?: string;
+      schedule_days?: string[];
+      start_time?: string | null;
+      end_time?: string | null;
+      grace_minutes?: number;
+    }
+  ) => {
+    await runAction(async () => {
+      await updateClassSession(sessionId, payload);
+    });
   };
 
   const handleRecordAttendance = async (params: {
@@ -580,6 +596,7 @@ export function WorkspaceShell({ user }: WorkspaceShellProps) {
                   selectedSessionId={selectedSessionId}
                   onSelectSession={setSelectedSessionId}
                   onCreateSession={handleCreateSession}
+                  onUpdateSession={handleUpdateSession}
                   onRecordAttendance={handleRecordAttendance}
                   onFinalizeOrReopen={handleFinalizeOrReopen}
                   onDeleteSession={handleDeleteSession}

@@ -411,12 +411,9 @@ function SubjectCard({ item, code }: { item: InstructorSubjectItem; code: string
         <span className="inline-flex items-center gap-1.5 font-mono-tabular text-[var(--km-text)]">
           <CalendarDays className="h-3.5 w-3.5 text-[var(--km-primary)]" />
           <span>
-            {item.schedule_days && item.schedule_days.length > 0
-              ? `${item.schedule_days.join(', ')} · `
-              : item.day_short
-              ? `${item.day_short}, `
-              : ''}
-            {dateLabel}
+            {item.schedule_days && item.schedule_days.length > 1
+              ? `${item.schedule_days.join(', ')} · ${dateLabel}`
+              : dateLabel}
           </span>
         </span>
         <span className="inline-flex items-center gap-1.5 font-mono-tabular text-[var(--km-text)]">

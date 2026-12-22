@@ -629,13 +629,30 @@ export function getExportCsvUrl(params: {
   return `${API_BASE_URL}/export${query ? `?${query}` : ''}`;
 }
 
+export async function updateClassSession(
+  sessionId: string,
+  payload: {
+    subject_title?: string;
+    schedule_days?: string[];
+    start_time?: string | null;
+    end_time?: string | null;
+    grace_minutes?: number;
+  }
+): Promise<ClassSession> {
+  const res = await apiRequest<{ session: ClassSession }>(
+    `/sessions/${encodeURIComponent(sessionId)}`,
+    {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    }
+  );
+  return res.session;
+}
+
 export async function deleteClassSession(
   sessionId: string,
-  actor: UserProfile
+  _actor: UserProfile
 ): Promise<void> {
-  if (actor.role !== 'admin') {
-    throw new Error('Only Admin / Registrar accounts can delete class sessions.');
-  }
   await apiRequest(`/sessions/${encodeURIComponent(sessionId)}`, {
     method: 'DELETE',
   });

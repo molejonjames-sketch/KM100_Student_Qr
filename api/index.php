@@ -1176,9 +1176,94 @@ try {
         json_response(['session' => normalize_session($sel->fetch())], 201);
     }
 
-    if ($method === 'DELETE' && preg_match('#^/sessions/([^/]+)$#', $route, $m)) {
-        require_admin($pdo);
+    if ($method === 'PATCH' && preg_match('#^/sessions/([^/]+)$#', $route, $m)) {
+        $actor = require_staff($pdo);
         $sessionId = $m[1];
+        $sessStmt = $pdo->prepare('SELECT * FROM class_sessions WHERE id = ? LIMIT 1');
+        $sessStmt->execute([$sessionId]);
+        $sessionRow = $sessStmt->fetch();
+        if (!$sessionRow) {
+            json_error('Class session not found.', 404);
+        }
+        assert_instructor_session_access($actor, $sessionRow);
+
+        $body = read_json_body();
+        $fields = [];
+        $params = [];
+
+        if (array_key_exists('subject_title', $body)) {
+            $title = trim((string) $body['subject_title']);
+            if ($title === '') {
+                json_error('Subject title cannot be empty.', 400);
+            }
+            $fields[] = 'subject_title = ?';
+            $params[] = $title;
+        }
+
+        if (array_key_exists('schedule_days', $body)) {
+            $validDays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+            $rawDays = is_array($body['schedule_days']) ? $body['schedule_days'] : [];
+            $cleanDays = array_values(array_unique(array_filter(
+                array_map(static fn($d) => ucfirst(strtolower(substr(trim((string) $d), 0, 3))), $rawDays),
+                static fn($d) => in_array($d, $validDays, true)
+            )));
+            $fields[] = 'schedule_days = ?';
+            $params[] = count($cleanDays) > 0 ? implode(',', $cleanDays) : null;
+        }
+
+        $nextStart = array_key_exists('start_time', $body)
+            ? (!empty($body['start_time']) ? (string) $body['start_time'] : null)
+            : ($sessionRow['start_time'] ?? null);
+        $nextEnd = array_key_exists('end_time', $body)
+            ? (!empty($body['end_time']) ? (string) $body['end_time'] : null)
+            : ($sessionRow['end_time'] ?? null);
+
+        if (array_key_exists('start_time', $body)) {
+            $fields[] = 'start_time = ?';
+            $params[] = $nextStart;
+        }
+        if (array_key_exists('end_time', $body)) {
+            $fields[] = 'end_time = ?';
+            $params[] = $nextEnd;
+        }
+        if (array_key_exists('start_time', $body) || array_key_exists('end_time', $body)) {
+            $dur = (int) ($sessionRow['duration_minutes'] ?? 180);
+            if ($nextStart && $nextEnd && preg_match('/^(\d{2}):(\d{2})/', $nextStart, $sm) && preg_match('/^(\d{2}):(\d{2})/', $nextEnd, $em)) {
+                $sMin = ((int) $sm[1]) * 60 + ((int) $sm[2]);
+                $eMin = ((int) $em[1]) * 60 + ((int) $em[2]);
+                if ($eMin > $sMin) {
+                    $dur = $eMin - $sMin;
+                }
+            }
+            $fields[] = 'duration_minutes = ?';
+            $params[] = $dur;
+        }
+
+        if (array_key_exists('grace_minutes', $body)) {
+            $fields[] = 'grace_minutes = ?';
+            $params[] = max(0, (int) $body['grace_minutes']);
+        }
+
+        if (count($fields) > 0) {
+            $params[] = $sessionId;
+            $pdo->prepare('UPDATE class_sessions SET ' . implode(', ', $fields) . ' WHERE id = ?')->execute($params);
+        }
+
+        $sel = $pdo->prepare('SELECT * FROM class_sessions WHERE id = ?');
+        $sel->execute([$sessionId]);
+        json_response(['session' => normalize_session($sel->fetch())]);
+    }
+
+    if ($method === 'DELETE' && preg_match('#^/sessions/([^/]+)$#', $route, $m)) {
+        $actor = require_staff($pdo);
+        $sessionId = $m[1];
+        $sessStmt = $pdo->prepare('SELECT * FROM class_sessions WHERE id = ? LIMIT 1');
+        $sessStmt->execute([$sessionId]);
+        $sessionRow = $sessStmt->fetch();
+        if (!$sessionRow) {
+            json_error('Class session not found.', 404);
+        }
+        assert_instructor_session_access($actor, $sessionRow);
         $pdo->prepare('DELETE FROM class_sessions WHERE id = ?')->execute([$sessionId]);
         json_response(['ok' => true]);
     }

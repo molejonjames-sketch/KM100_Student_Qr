@@ -6,11 +6,13 @@ import {
   Clock,
   FileSpreadsheet,
   Lock,
+  Pencil,
   Plus,
   QrCode,
   Trash2,
   Unlock,
   UserCheck,
+  X,
 } from 'lucide-react';
 import {
   DEFAULT_GRACE_MINUTES,
@@ -41,6 +43,7 @@ import {
   getManilaDateString,
 } from '../utils/time';
 import { QrScannerPanel, type ScanFeedback } from './QrScannerPanel';
+import { ModalDialog } from './ModalDialog';
 
 const SCHEDULE_DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] as const;
 
@@ -62,6 +65,16 @@ interface AttendanceWorkflowViewProps {
   selectedSessionId: string | null;
   onSelectSession: (sessionId: string) => void;
   onCreateSession: (payload: SessionPayload) => Promise<ClassSession>;
+  onUpdateSession?: (
+    sessionId: string,
+    payload: {
+      subject_title?: string;
+      schedule_days?: string[];
+      start_time?: string | null;
+      end_time?: string | null;
+      grace_minutes?: number;
+    }
+  ) => Promise<void>;
   onRecordAttendance: (params: {
     session: ClassSession;
     studentId: string;
@@ -87,6 +100,7 @@ export function AttendanceWorkflowView({
   selectedSessionId,
   onSelectSession,
   onCreateSession,
+  onUpdateSession,
   onRecordAttendance,
   onFinalizeOrReopen,
   onDeleteSession,
@@ -137,6 +151,17 @@ export function AttendanceWorkflowView({
   const [endTime, setEndTime] = useState('11:00');
   const [graceMinutes, setGraceMinutes] = useState(DEFAULT_GRACE_MINUTES);
   const [creating, setCreating] = useState(false);
+
+  // Edit / Delete Subject modal state
+  const [editingSession, setEditingSession] = useState<ClassSession | null>(null);
+  const [editTitle, setEditTitle] = useState('');
+  const [editDays, setEditDays] = useState<string[]>([]);
+  const [editStartTime, setEditStartTime] = useState('08:00');
+  const [editEndTime, setEditEndTime] = useState('11:00');
+  const [editGraceMinutes, setEditGraceMinutes] = useState(DEFAULT_GRACE_MINUTES);
+  const [savingEdit, setSavingEdit] = useState(false);
+  const [deleteTargetSession, setDeleteTargetSession] = useState<ClassSession | null>(null);
+  const [deletingSession, setDeletingSession] = useState(false);
 
   // Scanner & Roll Call UI state
   const [mobilePane, setMobilePane] = useState<'scanner' | 'rollcall'>('scanner');
@@ -773,11 +798,35 @@ export function AttendanceWorkflowView({
                 <span>Allow Cross-Cohort</span>
               </label>
 
-              {user.role === 'admin' && activeSession && (
+              {selectedClass && onUpdateSession && (
                 <button
                   type="button"
-                  onClick={() => void onDeleteSession(activeSession.id)}
-                  title="Delete Session (Admin only)"
+                  onClick={() => {
+                    const target = activeSession ?? selectedClass;
+                    setEditingSession(target);
+                    setEditTitle(target.subject_title);
+                    setEditDays(
+                      target.schedule_days && target.schedule_days.length > 0
+                        ? target.schedule_days
+                        : [getShortDayFromYmd(target.session_date)]
+                    );
+                    setEditStartTime(target.start_time ?? '08:00');
+                    setEditEndTime(target.end_time ?? '11:00');
+                    setEditGraceMinutes(target.grace_minutes ?? DEFAULT_GRACE_MINUTES);
+                  }}
+                  title="Edit Subject / Schedule"
+                  className="inline-flex items-center gap-1 rounded-lg border border-[var(--km-border-strong)] bg-[var(--km-surface)] px-2.5 py-1.5 text-xs font-semibold text-[var(--km-text)] hover:bg-[var(--km-surface-muted)] cursor-pointer"
+                >
+                  <Pencil className="h-3.5 w-3.5" />
+                  <span>Edit</span>
+                </button>
+              )}
+
+              {selectedClass && (
+                <button
+                  type="button"
+                  onClick={() => setDeleteTargetSession(activeSession ?? selectedClass)}
+                  title="Delete Session & Subject"
                   className="inline-flex items-center gap-1 rounded-lg border border-rose-200 dark:border-rose-900/60 bg-rose-50 dark:bg-rose-950/30 px-2.5 py-1.5 text-xs font-semibold text-rose-700 dark:text-rose-300 hover:bg-rose-100 cursor-pointer"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
@@ -1125,6 +1174,204 @@ export function AttendanceWorkflowView({
           </div>
           </div>
         </div>
+      )}
+      {editingSession && onUpdateSession && (
+        <ModalDialog
+          ariaLabel="Edit Subject and Session Schedule"
+          onClose={() => !savingEdit && setEditingSession(null)}
+          disabled={savingEdit}
+          maxWidthClass="max-w-lg"
+        >
+          <div className="flex items-center justify-between border-b border-[var(--km-border)] px-5 py-4">
+            <h3 className="text-base font-bold text-[var(--km-text)]">
+              Edit Class / Subject
+            </h3>
+            <button
+              type="button"
+              disabled={savingEdit}
+              onClick={() => setEditingSession(null)}
+              aria-label="Close edit subject modal"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[var(--km-text-muted)] hover:bg-[var(--km-surface-muted)] cursor-pointer"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault();
+              if (!editTitle.trim()) return;
+              setSavingEdit(true);
+              try {
+                await onUpdateSession(editingSession.id, {
+                  subject_title: editTitle.trim(),
+                  schedule_days: editDays,
+                  start_time: editStartTime || null,
+                  end_time: editEndTime || null,
+                  grace_minutes: editGraceMinutes,
+                });
+                setEditingSession(null);
+              } finally {
+                setSavingEdit(false);
+              }
+            }}
+            className="p-5 space-y-4"
+          >
+            <div>
+              <label htmlFor="edit-sess-title" className="block text-xs font-semibold text-[var(--km-text)] mb-1">
+                Subject Title *
+              </label>
+              <input
+                id="edit-sess-title"
+                type="text"
+                required
+                value={editTitle}
+                onChange={(e) => setEditTitle(e.target.value)}
+                className="w-full rounded-lg border border-[var(--km-border-strong)] bg-[var(--km-surface)] px-3 py-2 text-base sm:text-sm text-[var(--km-text)] focus:border-[var(--km-primary)]"
+              />
+            </div>
+
+            <div>
+              <span className="block text-xs font-semibold text-[var(--km-text)] mb-1.5">
+                Schedule Days
+              </span>
+              <div className="flex flex-wrap gap-1.5">
+                {SCHEDULE_DAYS.map((day) => {
+                  const selected = editDays.includes(day);
+                  return (
+                    <button
+                      key={day}
+                      type="button"
+                      aria-pressed={selected}
+                      onClick={() =>
+                        setEditDays((prev) =>
+                          prev.includes(day) ? prev.filter((d) => d !== day) : [...prev, day]
+                        )
+                      }
+                      className={`rounded-md border px-2.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                        selected
+                          ? 'border-[var(--km-primary)] bg-[var(--km-primary)] text-white'
+                          : 'border-[var(--km-border-strong)] bg-[var(--km-surface)] text-[var(--km-text-muted)] hover:border-[var(--km-primary)]'
+                      }`}
+                    >
+                      {day}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label htmlFor="edit-sess-start" className="block text-xs font-semibold text-[var(--km-text)] mb-1">
+                  Start Time
+                </label>
+                <input
+                  id="edit-sess-start"
+                  type="time"
+                  value={editStartTime}
+                  onChange={(e) => setEditStartTime(e.target.value)}
+                  className="w-full rounded-lg border border-[var(--km-border-strong)] bg-[var(--km-surface)] px-2.5 py-2 text-base sm:text-xs text-[var(--km-text)]"
+                />
+              </div>
+              <div>
+                <label htmlFor="edit-sess-end" className="block text-xs font-semibold text-[var(--km-text)] mb-1">
+                  End Time
+                </label>
+                <input
+                  id="edit-sess-end"
+                  type="time"
+                  value={editEndTime}
+                  onChange={(e) => setEditEndTime(e.target.value)}
+                  className="w-full rounded-lg border border-[var(--km-border-strong)] bg-[var(--km-surface)] px-2.5 py-2 text-base sm:text-xs text-[var(--km-text)]"
+                />
+              </div>
+              <div>
+                <label htmlFor="edit-sess-grace" className="block text-xs font-semibold text-[var(--km-text)] mb-1">
+                  Grace (mins)
+                </label>
+                <input
+                  id="edit-sess-grace"
+                  type="number"
+                  min={0}
+                  max={120}
+                  value={editGraceMinutes}
+                  onChange={(e) => setEditGraceMinutes(Number(e.target.value) || 0)}
+                  className="w-full rounded-lg border border-[var(--km-border-strong)] bg-[var(--km-surface)] px-2.5 py-2 text-base sm:text-xs text-[var(--km-text)]"
+                />
+              </div>
+            </div>
+
+            <div className="flex justify-end gap-2 pt-2 border-t border-[var(--km-border)]">
+              <button
+                type="button"
+                disabled={savingEdit}
+                onClick={() => setEditingSession(null)}
+                className="rounded-lg border border-[var(--km-border-strong)] px-3.5 py-2 text-xs font-semibold text-[var(--km-text)] hover:bg-[var(--km-surface-muted)] cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={savingEdit || !editTitle.trim()}
+                className="rounded-lg bg-[var(--km-primary)] hover:bg-[var(--km-primary-hover)] disabled:opacity-60 px-4 py-2 text-xs font-semibold text-white cursor-pointer"
+              >
+                {savingEdit ? 'Saving…' : 'Save Changes'}
+              </button>
+            </div>
+          </form>
+        </ModalDialog>
+      )}
+
+      {deleteTargetSession && (
+        <ModalDialog
+          ariaLabel="Confirm Delete Class Session"
+          onClose={() => !deletingSession && setDeleteTargetSession(null)}
+          disabled={deletingSession}
+          maxWidthClass="max-w-md"
+        >
+          <div className="p-5 space-y-4">
+            <h3 className="text-base font-bold text-[var(--km-text)]">
+              Delete Class Session?
+            </h3>
+            <p className="text-xs text-[var(--km-text-muted)]">
+              This will permanently delete{' '}
+              <span className="font-semibold text-[var(--km-text)]">
+                {deleteTargetSession.subject_title}
+              </span>{' '}
+              ({deleteTargetSession.session_date}) and{' '}
+              {sessionAttendance.length > 0
+                ? `all ${sessionAttendance.length} attendance record(s) linked to it`
+                : 'its record'}{' '}
+              from the MySQL database.
+            </p>
+            <div className="flex justify-end gap-2 pt-1">
+              <button
+                type="button"
+                disabled={deletingSession}
+                onClick={() => setDeleteTargetSession(null)}
+                className="rounded-lg border border-[var(--km-border-strong)] px-3.5 py-2 text-xs font-semibold text-[var(--km-text)] hover:bg-[var(--km-surface-muted)] cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={deletingSession}
+                onClick={async () => {
+                  setDeletingSession(true);
+                  try {
+                    await onDeleteSession(deleteTargetSession.id);
+                    setDeleteTargetSession(null);
+                  } finally {
+                    setDeletingSession(false);
+                  }
+                }}
+                className="rounded-lg bg-rose-600 hover:bg-rose-700 disabled:opacity-60 px-4 py-2 text-xs font-semibold text-white cursor-pointer"
+              >
+                {deletingSession ? 'Deleting…' : 'Delete Session'}
+              </button>
+            </div>
+          </div>
+        </ModalDialog>
       )}
     </div>
   );
