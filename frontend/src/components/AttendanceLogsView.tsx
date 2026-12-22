@@ -233,7 +233,7 @@ export function AttendanceLogsView({
                 setRange('date');
                 setTab('history');
               }}
-              className={`rounded-lg border pl-8 pr-2.5 py-1.5 text-base sm:text-xs font-mono-tabular font-semibold transition-colors focus:border-[var(--km-primary)] focus:outline-none ${
+              className={`rounded-lg border pl-8 pr-2.5 py-1.5 text-base sm:text-xs font-mono-tabular font-semibold transition-colors focus:border-[var(--km-primary)] ${
                 range === 'date'
                   ? 'border-[var(--km-primary)] bg-orange-50 dark:bg-orange-950/40 text-[var(--km-primary)] dark:text-orange-300'
                   : 'border-[var(--km-border-strong)] bg-[var(--km-surface)] text-[var(--km-text)]'
@@ -244,14 +244,14 @@ export function AttendanceLogsView({
 
         <div className="flex flex-col sm:flex-row gap-2">
           <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--km-text-muted)]" />
             <input
               type="text"
               aria-label="Search student or subject"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search student or subject…"
-              className="w-full sm:w-56 rounded-lg border border-[var(--km-border-strong)] bg-[var(--km-surface)] pl-9 pr-3 py-1.5 text-base sm:text-xs text-[var(--km-text)] placeholder-slate-500 dark:placeholder-slate-400 focus:border-[var(--km-primary)] focus:outline-none"
+              className="w-full sm:w-56 rounded-lg border border-[var(--km-border-strong)] bg-[var(--km-surface)] pl-9 pr-3 py-1.5 text-base sm:text-xs text-[var(--km-text)] placeholder:text-[var(--km-text-muted)] focus:border-[var(--km-primary)]"
             />
           </div>
 
@@ -259,7 +259,7 @@ export function AttendanceLogsView({
             aria-label="Filter logs by program"
             value={programFilter}
             onChange={(e) => setProgramFilter(e.target.value as ProgramCode | 'ALL')}
-            className="rounded-lg border border-[var(--km-border-strong)] bg-[var(--km-surface)] px-2.5 py-1.5 text-base sm:text-xs text-[var(--km-text)] focus:border-[var(--km-primary)] focus:outline-none"
+            className="rounded-lg border border-[var(--km-border-strong)] bg-[var(--km-surface)] px-2.5 py-1.5 text-base sm:text-xs text-[var(--km-text)] focus:border-[var(--km-primary)]"
           >
             <option value="ALL">All Programs</option>
             {(user.role === 'instructor' && user.assigned_courses.length > 0
@@ -304,7 +304,7 @@ export function AttendanceLogsView({
                           setDrawerStudent(item.student);
                         }
                       }}
-                      className="group hover:bg-slate-50 dark:hover:bg-[var(--km-surface-muted)]/60 cursor-pointer transition-colors"
+                      className="group hover:bg-[var(--km-surface-muted)]/60 cursor-pointer transition-colors"
                     >
                       <td className="px-4 py-3">
                         <p className="font-semibold text-[var(--km-text)] group-hover:text-[var(--km-primary)] transition-colors">
@@ -334,15 +334,15 @@ export function AttendanceLogsView({
                       <td className="px-3 py-3 font-mono-tabular font-semibold text-emerald-700 dark:text-emerald-400">
                         {formatTrainingHours(item.monthMinutes)}
                       </td>
-                      <td className="px-3 py-3 text-center font-mono-tabular text-[11px] text-slate-600 dark:text-slate-300">
+                      <td className="px-3 py-3 text-center font-mono-tabular text-[11px] text-[var(--km-text-muted)]">
                         {item.presentCount} / {item.lateCount} / {item.absentCount} /{' '}
                         {item.excusedCount}
                       </td>
-                      <td className="px-4 py-3 font-mono-tabular text-slate-600 dark:text-slate-300 whitespace-nowrap">
+                      <td className="px-4 py-3 font-mono-tabular text-[var(--km-text-muted)] whitespace-nowrap">
                         <div className="flex items-center justify-between gap-2">
                           <span>{formatManilaDateTime(item.lastScannedAt)}</span>
                           <ChevronRight
-                            className="h-4 w-4 text-slate-400 group-hover:text-[var(--km-primary)] transition-colors shrink-0"
+                            className="h-4 w-4 text-[var(--km-text-muted)] group-hover:text-[var(--km-primary)] transition-colors shrink-0"
                             aria-hidden="true"
                           />
                         </div>
@@ -398,7 +398,7 @@ export function AttendanceLogsView({
                           <p className="font-semibold text-[var(--km-text)]">
                             {sess.subject_title}
                           </p>
-                          <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                          <p className="text-[11px] text-[var(--km-text-muted)]">
                             {sess.session_date} · {sess.program_code} ({sess.year_level})
                           </p>
                         </td>
@@ -415,7 +415,7 @@ export function AttendanceLogsView({
                             {rec.status}
                           </span>
                         </td>
-                        <td className="px-3 py-3 uppercase font-mono text-[10px] text-slate-600 dark:text-slate-300">
+                        <td className="px-3 py-3 uppercase font-mono text-[10px] text-[var(--km-text-muted)]">
                           {rec.scan_method.replace('_', ' ')}
                         </td>
                         <td className="px-3 py-3 font-mono-tabular font-semibold text-[var(--km-text)]">
@@ -424,7 +424,7 @@ export function AttendanceLogsView({
                         <td className="px-3 py-3 whitespace-nowrap font-mono-tabular text-[var(--km-text-muted)]">
                           {formatManilaDateTime(rec.scanned_at)}
                         </td>
-                        <td className="px-4 py-3 text-slate-600 dark:text-slate-300 max-w-xs truncate">
+                        <td className="px-4 py-3 text-[var(--km-text-muted)] max-w-xs truncate">
                           {rec.remarks || '—'}
                         </td>
                       </tr>

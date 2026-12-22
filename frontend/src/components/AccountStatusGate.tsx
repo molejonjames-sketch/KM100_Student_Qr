@@ -110,7 +110,7 @@ export function AccountStatusGate({ user }: AccountStatusGateProps) {
               type="button"
               disabled={checking}
               onClick={() => void handleRefresh()}
-              className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 px-4 py-2.5 text-xs font-semibold text-slate-700 dark:text-slate-200 cursor-pointer"
+              className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl border border-[var(--km-border-strong)] bg-[var(--km-surface)] hover:bg-[var(--km-surface-muted)] px-4 py-2.5 text-xs font-semibold text-[var(--km-text)] cursor-pointer"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${checking ? 'animate-spin' : ''}`} />
               <span>{checking ? 'Checking…' : 'Check Approval Status'}</span>

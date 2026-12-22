@@ -103,7 +103,7 @@ export async function exportStudentsToXlsx(students: Student[]): Promise<void> {
 }
 
 export async function exportAttendanceSummaryToXlsx(
-  summaries: StudentTrainingSummary[],
+  _summaries: StudentTrainingSummary[],
   attendance: SessionAttendance[],
   sessions: ClassSession[],
   students: Student[]
@@ -111,23 +111,6 @@ export async function exportAttendanceSummaryToXlsx(
   const XLSX = await import('xlsx');
   const studentMap = new Map(students.map((s) => [s.id, s]));
   const sessionMap = new Map(sessions.map((s) => [s.id, s]));
-
-  const summaryRows = summaries.map((item) => ({
-    'Student ID': item.student.student_code,
-    'Full Name': item.student.full_name,
-    Program: item.student.program_code,
-    'Year Level': item.student.year_level,
-    'Batch / Section': item.student.batch_section,
-    Status: item.student.status,
-    'Today Hours': formatTrainingHours(item.todayMinutes),
-    'This Week Hours': formatTrainingHours(item.weekMinutes),
-    'Monthly Hours': formatTrainingHours(item.monthMinutes),
-    Present: item.presentCount,
-    Late: item.lateCount,
-    Absent: item.absentCount,
-    Excused: item.excusedCount,
-    'Last Scanned': formatManilaDateTime(item.lastScannedAt),
-  }));
 
   const logRows = attendance.map((rec) => {
     const st = studentMap.get(rec.student_id);
@@ -149,25 +132,6 @@ export async function exportAttendanceSummaryToXlsx(
   });
 
   const wb = XLSX.utils.book_new();
-  const wsSummary = XLSX.utils.json_to_sheet(summaryRows);
-  wsSummary['!cols'] = [
-    { wch: 16 },
-    { wch: 26 },
-    { wch: 10 },
-    { wch: 12 },
-    { wch: 16 },
-    { wch: 10 },
-    { wch: 14 },
-    { wch: 16 },
-    { wch: 14 },
-    { wch: 10 },
-    { wch: 10 },
-    { wch: 10 },
-    { wch: 10 },
-    { wch: 24 },
-  ];
-  XLSX.utils.book_append_sheet(wb, wsSummary, 'Training Hours Summary');
-
   const wsLogs = XLSX.utils.json_to_sheet(logRows);
   wsLogs['!cols'] = [
     { wch: 14 },

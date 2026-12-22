@@ -173,7 +173,7 @@ export function StudentFormModal({
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
               placeholder="e.g., Juan Carlo Dela Cruz"
-              className="w-full rounded-lg border border-[var(--km-border-strong)] bg-[var(--km-surface)] px-3 py-2 text-base sm:text-sm text-[var(--km-text)] placeholder-slate-500 dark:placeholder-slate-400 focus:border-[var(--km-primary)] focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+              className="w-full rounded-lg border border-[var(--km-border-strong)] bg-[var(--km-surface)] px-3 py-2 text-base sm:text-sm text-[var(--km-text)] placeholder-slate-500 dark:placeholder-slate-400 focus:border-[var(--km-primary)] focus:ring-2 focus:ring-orange-500/20"
             />
           </div>
 
@@ -186,7 +186,7 @@ export function StudentFormModal({
                 id="stu-program"
                 value={programCode}
                 onChange={(e) => setProgramCode(e.target.value as ProgramCode)}
-                className="w-full rounded-lg border border-[var(--km-border-strong)] bg-[var(--km-surface)] px-3 py-2 text-base sm:text-sm text-[var(--km-text)] focus:border-[var(--km-primary)] focus:outline-none"
+                className="w-full rounded-lg border border-[var(--km-border-strong)] bg-[var(--km-surface)] px-3 py-2 text-base sm:text-sm text-[var(--km-text)] focus:border-[var(--km-primary)]"
               >
                 {DIPLOMA_PROGRAMS.map((p) => (
                   <option key={p.code} value={p.code}>
@@ -204,7 +204,7 @@ export function StudentFormModal({
                 id="stu-year"
                 value={yearLevel}
                 onChange={(e) => setYearLevel(e.target.value as YearLevel)}
-                className="w-full rounded-lg border border-[var(--km-border-strong)] bg-[var(--km-surface)] px-3 py-2 text-base sm:text-sm text-[var(--km-text)] focus:border-[var(--km-primary)] focus:outline-none"
+                className="w-full rounded-lg border border-[var(--km-border-strong)] bg-[var(--km-surface)] px-3 py-2 text-base sm:text-sm text-[var(--km-text)] focus:border-[var(--km-primary)]"
               >
                 {YEAR_LEVELS.map((yr) => (
                   <option key={yr} value={yr}>
@@ -224,7 +224,7 @@ export function StudentFormModal({
                 id="stu-batch"
                 value={batches.includes(batchSection) ? batchSection : '__custom__'}
                 onChange={(e) => setBatchSection(e.target.value)}
-                className="w-full rounded-lg border border-[var(--km-border-strong)] bg-[var(--km-surface)] px-3 py-2 text-base sm:text-sm text-[var(--km-text)] focus:border-[var(--km-primary)] focus:outline-none"
+                className="w-full rounded-lg border border-[var(--km-border-strong)] bg-[var(--km-surface)] px-3 py-2 text-base sm:text-sm text-[var(--km-text)] focus:border-[var(--km-primary)]"
               >
                 {batches.map((b) => (
                   <option key={b} value={b}>
@@ -244,7 +244,7 @@ export function StudentFormModal({
                     setCustomBatch(e.target.value);
                   }}
                   placeholder="e.g., Section D"
-                  className="mt-2 w-full rounded-lg border border-[var(--km-border-strong)] bg-[var(--km-surface)] px-3 py-2 text-base sm:text-sm text-[var(--km-text)] placeholder-slate-500 dark:placeholder-slate-400 focus:border-[var(--km-primary)] focus:outline-none"
+                  className="mt-2 w-full rounded-lg border border-[var(--km-border-strong)] bg-[var(--km-surface)] px-3 py-2 text-base sm:text-sm text-[var(--km-text)] placeholder-slate-500 dark:placeholder-slate-400 focus:border-[var(--km-primary)]"
                 />
               )}
             </div>
@@ -292,7 +292,7 @@ export function StudentFormModal({
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="student@gmail.com"
-                className="w-full rounded-lg border border-[var(--km-border-strong)] bg-[var(--km-surface)] px-3 py-2 text-base sm:text-sm text-[var(--km-text)] placeholder-slate-500 dark:placeholder-slate-400 focus:border-[var(--km-primary)] focus:outline-none"
+                className="w-full rounded-lg border border-[var(--km-border-strong)] bg-[var(--km-surface)] px-3 py-2 text-base sm:text-sm text-[var(--km-text)] placeholder-slate-500 dark:placeholder-slate-400 focus:border-[var(--km-primary)]"
               />
             </div>
 
@@ -306,7 +306,7 @@ export function StudentFormModal({
                 value={contactNumber}
                 onChange={(e) => setContactNumber(e.target.value)}
                 placeholder="0917-000-0000"
-                className="w-full rounded-lg border border-[var(--km-border-strong)] bg-[var(--km-surface)] px-3 py-2 text-base sm:text-sm text-[var(--km-text)] placeholder-slate-500 dark:placeholder-slate-400 focus:border-[var(--km-primary)] focus:outline-none"
+                className="w-full rounded-lg border border-[var(--km-border-strong)] bg-[var(--km-surface)] px-3 py-2 text-base sm:text-sm text-[var(--km-text)] placeholder-slate-500 dark:placeholder-slate-400 focus:border-[var(--km-primary)]"
               />
             </div>
           </div>

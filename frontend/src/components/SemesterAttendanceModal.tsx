@@ -400,7 +400,7 @@ export function SemesterAttendanceModal({
                 setSelectedStudentId(e.target.value);
                 setExpandedSubjects({});
               }}
-              className="w-full rounded-lg border border-[var(--km-border-strong)] bg-[var(--km-surface)] px-3 py-2 text-base sm:text-xs font-semibold text-[var(--km-text)] focus:border-[var(--km-primary)] focus:outline-none"
+              className="w-full rounded-lg border border-[var(--km-border-strong)] bg-[var(--km-surface)] px-3 py-2 text-base sm:text-xs font-semibold text-[var(--km-text)] focus:border-[var(--km-primary)]"
             >
               <option value="ALL">
                 All Students ({scopedStudents.length})
@@ -429,7 +429,7 @@ export function SemesterAttendanceModal({
                 setActiveMonth(nextSem.months[nextSem.months.length - 1].key);
                 setExpandedSubjects({});
               }}
-              className="w-full rounded-lg border border-[var(--km-border-strong)] bg-[var(--km-surface)] px-3 py-2 text-base sm:text-xs font-semibold text-[var(--km-text)] focus:border-[var(--km-primary)] focus:outline-none"
+              className="w-full rounded-lg border border-[var(--km-border-strong)] bg-[var(--km-surface)] px-3 py-2 text-base sm:text-xs font-semibold text-[var(--km-text)] focus:border-[var(--km-primary)]"
             >
               {SEMESTERS.map((sem) => (
                 <option key={sem.id} value={sem.id}>

@@ -253,27 +253,29 @@ export function ProfileModal({ user, onClose, onProfileUpdated }: ProfileModalPr
         <form onSubmit={handleSaveName} className="pt-5 border-t border-[var(--km-border)] space-y-3.5">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-[var(--km-text)] mb-1.5">
+              <label htmlFor="profile-full-name" className="block text-xs font-semibold text-[var(--km-text)] mb-1.5">
                 Full Name
               </label>
               <div className="relative">
                 <User className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[var(--km-text-muted)]" />
                 <input
+                  id="profile-full-name"
                   type="text"
                   required
                   disabled={busy}
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
-                  className="w-full h-9 rounded-lg border border-[var(--km-border-strong)] bg-[var(--km-surface)] pl-8.5 pr-3 text-xs text-[var(--km-text)] focus:border-[var(--km-primary)] focus:outline-none"
+                  className="w-full h-9 rounded-lg border border-[var(--km-border-strong)] bg-[var(--km-surface)] pl-8.5 pr-3 text-xs text-[var(--km-text)] focus:border-[var(--km-primary)]"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[var(--km-text)] mb-1.5">
+              <label htmlFor="profile-email" className="block text-xs font-semibold text-[var(--km-text)] mb-1.5">
                 Email Address
               </label>
               <input
+                id="profile-email"
                 type="email"
                 readOnly
                 disabled
@@ -300,7 +302,7 @@ export function ProfileModal({ user, onClose, onProfileUpdated }: ProfileModalPr
             <button
               type="submit"
               disabled={busy || !nameChanged}
-              className="h-9 rounded-lg bg-[var(--km-primary)] hover:bg-[var(--km-primary-hover)] px-4 text-xs font-semibold text-white transition-colors cursor-pointer disabled:bg-[var(--km-surface-muted)] disabled:text-[var(--km-text-muted)] disabled:border disabled:border-[var(--km-border)] disabled:cursor-not-allowed"
+              className="min-h-[44px] sm:min-h-0 sm:h-9 rounded-lg bg-[var(--km-primary)] hover:bg-[var(--km-primary-hover)] px-4 text-xs font-semibold text-white transition-colors cursor-pointer disabled:bg-[var(--km-surface-muted)] disabled:text-[var(--km-text-muted)] disabled:border disabled:border-[var(--km-border)] disabled:cursor-not-allowed"
             >
               {savingName ? 'Saving…' : 'Save Changes'}
             </button>
@@ -330,29 +332,31 @@ export function ProfileModal({ user, onClose, onProfileUpdated }: ProfileModalPr
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-[var(--km-text)] mb-1.5">
+            <label htmlFor="profile-current-password" className="block text-xs font-semibold text-[var(--km-text)] mb-1.5">
               Current Password
             </label>
             <div className="relative">
               <Lock className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[var(--km-text-muted)]" />
               <input
+                id="profile-current-password"
                 type={showPasswords ? 'text' : 'password'}
                 required
                 disabled={busy}
                 value={currentPassword}
                 onChange={(e) => setCurrentPassword(e.target.value)}
                 placeholder="Enter current password"
-                className="w-full h-9 rounded-lg border border-[var(--km-border-strong)] bg-[var(--km-surface)] pl-8.5 pr-3 text-xs text-[var(--km-text)] focus:border-[var(--km-primary)] focus:outline-none"
+                className="w-full h-9 rounded-lg border border-[var(--km-border-strong)] bg-[var(--km-surface)] pl-8.5 pr-3 text-xs text-[var(--km-text)] focus:border-[var(--km-primary)]"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-[var(--km-text)] mb-1.5">
+              <label htmlFor="profile-new-password" className="block text-xs font-semibold text-[var(--km-text)] mb-1.5">
                 New Password
               </label>
               <input
+                id="profile-new-password"
                 type={showPasswords ? 'text' : 'password'}
                 required
                 minLength={6}
@@ -360,14 +364,15 @@ export function ProfileModal({ user, onClose, onProfileUpdated }: ProfileModalPr
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
                 placeholder="At least 6 characters"
-                className="w-full h-9 rounded-lg border border-[var(--km-border-strong)] bg-[var(--km-surface)] px-3 text-xs text-[var(--km-text)] focus:border-[var(--km-primary)] focus:outline-none"
+                className="w-full h-9 rounded-lg border border-[var(--km-border-strong)] bg-[var(--km-surface)] px-3 text-xs text-[var(--km-text)] focus:border-[var(--km-primary)]"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-[var(--km-text)] mb-1.5">
+              <label htmlFor="profile-confirm-password" className="block text-xs font-semibold text-[var(--km-text)] mb-1.5">
                 Confirm Password
               </label>
               <input
+                id="profile-confirm-password"
                 type={showPasswords ? 'text' : 'password'}
                 required
                 minLength={6}
@@ -375,7 +380,7 @@ export function ProfileModal({ user, onClose, onProfileUpdated }: ProfileModalPr
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 placeholder="Repeat new password"
-                className="w-full h-9 rounded-lg border border-[var(--km-border-strong)] bg-[var(--km-surface)] px-3 text-xs text-[var(--km-text)] focus:border-[var(--km-primary)] focus:outline-none"
+                className="w-full h-9 rounded-lg border border-[var(--km-border-strong)] bg-[var(--km-surface)] px-3 text-xs text-[var(--km-text)] focus:border-[var(--km-primary)]"
               />
             </div>
           </div>
@@ -397,7 +402,7 @@ export function ProfileModal({ user, onClose, onProfileUpdated }: ProfileModalPr
             <button
               type="submit"
               disabled={busy || !passwordReady}
-              className="h-9 rounded-lg bg-[var(--km-primary)] hover:bg-[var(--km-primary-hover)] px-4 text-xs font-semibold text-white transition-colors cursor-pointer disabled:bg-[var(--km-surface-muted)] disabled:text-[var(--km-text-muted)] disabled:border disabled:border-[var(--km-border)] disabled:cursor-not-allowed"
+              className="min-h-[44px] sm:min-h-0 sm:h-9 rounded-lg bg-[var(--km-primary)] hover:bg-[var(--km-primary-hover)] px-4 text-xs font-semibold text-white transition-colors cursor-pointer disabled:bg-[var(--km-surface-muted)] disabled:text-[var(--km-text-muted)] disabled:border disabled:border-[var(--km-border)] disabled:cursor-not-allowed"
             >
               {savingPassword ? 'Updating…' : 'Update Password'}
             </button>

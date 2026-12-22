@@ -257,7 +257,7 @@ export function ProgramsBatchesView({
                     }}
                     autoFocus
                     disabled={isBusy}
-                    className="w-28 bg-transparent text-xs font-semibold text-[var(--km-text)] focus:outline-none"
+                    className="w-28 bg-transparent text-xs font-semibold text-[var(--km-text)]"
                   />
                   <button
                     type="submit"
@@ -329,7 +329,7 @@ export function ProgramsBatchesView({
               value={newBatch}
               onChange={(e) => setNewBatch(e.target.value)}
               placeholder="New section (e.g., Section D)"
-              className="flex-1 rounded-lg border border-[var(--km-border-strong)] bg-[var(--km-surface)] px-3 py-2 text-base sm:text-xs text-[var(--km-text)] placeholder-slate-500 dark:placeholder-slate-400 focus:border-[var(--km-primary)] focus:outline-none"
+              className="flex-1 rounded-lg border border-[var(--km-border-strong)] bg-[var(--km-surface)] px-3 py-2 text-base sm:text-xs text-[var(--km-text)] placeholder-slate-500 dark:placeholder-slate-400 focus:border-[var(--km-primary)]"
             />
             <button
               type="submit"

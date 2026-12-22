@@ -652,7 +652,7 @@ export function QrScannerPanel({
               value={manualCode}
               onChange={(e) => setManualCode(e.target.value)}
               placeholder="KM100-STU-001 or QR token"
-              className="w-full h-10 rounded-lg border border-[var(--km-border-strong)] bg-[var(--km-surface)] pl-9 pr-3 text-base sm:text-xs font-mono-tabular text-[var(--km-text)] placeholder-slate-500 dark:placeholder-slate-400 focus:border-[var(--km-primary)] focus:outline-none disabled:opacity-50"
+              className="w-full h-10 rounded-lg border border-[var(--km-border-strong)] bg-[var(--km-surface)] pl-9 pr-3 text-base sm:text-xs font-mono-tabular text-[var(--km-text)] placeholder-slate-500 dark:placeholder-slate-400 focus:border-[var(--km-primary)] disabled:opacity-50"
             />
           </div>
           <button

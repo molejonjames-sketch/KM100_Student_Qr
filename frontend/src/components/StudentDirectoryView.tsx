@@ -134,7 +134,7 @@ export function StudentDirectoryView({
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search name, ID, or token…"
-            className="w-full rounded-lg border border-[var(--km-border-strong)] bg-[var(--km-surface)] pl-9 pr-3 py-2 text-base sm:text-xs text-[var(--km-text)] placeholder-slate-500 dark:placeholder-slate-400 focus:border-[var(--km-primary)] focus:outline-none"
+            className="w-full rounded-lg border border-[var(--km-border-strong)] bg-[var(--km-surface)] pl-9 pr-3 py-2 text-base sm:text-xs text-[var(--km-text)] placeholder-slate-500 dark:placeholder-slate-400 focus:border-[var(--km-primary)]"
           />
         </div>
 
@@ -142,7 +142,7 @@ export function StudentDirectoryView({
           aria-label="Filter by Diploma Program"
           value={programFilter}
           onChange={(e) => setProgramFilter(e.target.value as ProgramCode | 'ALL')}
-          className="rounded-lg border border-[var(--km-border-strong)] bg-[var(--km-surface)] px-2.5 py-2 text-base sm:text-xs text-[var(--km-text)] focus:border-[var(--km-primary)] focus:outline-none"
+          className="rounded-lg border border-[var(--km-border-strong)] bg-[var(--km-surface)] px-2.5 py-2 text-base sm:text-xs text-[var(--km-text)] focus:border-[var(--km-primary)]"
         >
           <option value="ALL">All Programs</option>
           {DIPLOMA_PROGRAMS.map((p) => (
@@ -156,7 +156,7 @@ export function StudentDirectoryView({
           aria-label="Filter by Year Level"
           value={yearFilter}
           onChange={(e) => setYearFilter(e.target.value as YearLevel | 'ALL')}
-          className="rounded-lg border border-[var(--km-border-strong)] bg-[var(--km-surface)] px-2.5 py-2 text-base sm:text-xs text-[var(--km-text)] focus:border-[var(--km-primary)] focus:outline-none"
+          className="rounded-lg border border-[var(--km-border-strong)] bg-[var(--km-surface)] px-2.5 py-2 text-base sm:text-xs text-[var(--km-text)] focus:border-[var(--km-primary)]"
         >
           <option value="ALL">All Years</option>
           {YEAR_LEVELS.map((y) => (
@@ -170,7 +170,7 @@ export function StudentDirectoryView({
           aria-label="Filter by Batch or Section"
           value={batchFilter}
           onChange={(e) => setBatchFilter(e.target.value)}
-          className="rounded-lg border border-[var(--km-border-strong)] bg-[var(--km-surface)] px-2.5 py-2 text-base sm:text-xs text-[var(--km-text)] focus:border-[var(--km-primary)] focus:outline-none"
+          className="rounded-lg border border-[var(--km-border-strong)] bg-[var(--km-surface)] px-2.5 py-2 text-base sm:text-xs text-[var(--km-text)] focus:border-[var(--km-primary)]"
         >
           <option value="ALL">All Sections</option>
           {batches.map((b) => (
@@ -184,7 +184,7 @@ export function StudentDirectoryView({
           aria-label="Filter by Enrollment Status"
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value as StudentStatus | 'ALL')}
-          className="rounded-lg border border-[var(--km-border-strong)] bg-[var(--km-surface)] px-2.5 py-2 text-base sm:text-xs text-[var(--km-text)] focus:border-[var(--km-primary)] focus:outline-none"
+          className="rounded-lg border border-[var(--km-border-strong)] bg-[var(--km-surface)] px-2.5 py-2 text-base sm:text-xs text-[var(--km-text)] focus:border-[var(--km-primary)]"
         >
           <option value="ALL">All Statuses</option>
           <option value="Active">Active</option>
@@ -229,6 +229,10 @@ export function StudentDirectoryView({
                               <img
                                 src={student.photo_url}
                                 alt={student.full_name}
+                                width={32}
+                                height={32}
+                                loading="lazy"
+                                decoding="async"
                                 className="h-full w-full object-cover"
                               />
                             ) : (
@@ -290,7 +294,7 @@ export function StudentDirectoryView({
                             onClick={() => setPassStudent(student)}
                             aria-label={`View or print CR80 ID pass for ${student.full_name}`}
                             title="View / Print CR80 ID Pass"
-                            className="inline-flex h-9 sm:h-8 items-center gap-1 rounded-md border border-[var(--km-border-strong)] bg-[var(--km-surface)] px-2 text-[11px] font-semibold text-[var(--km-text)] hover:bg-[var(--km-surface-muted)] cursor-pointer"
+                            className="inline-flex min-h-[44px] sm:min-h-0 sm:h-8 items-center gap-1 rounded-md border border-[var(--km-border-strong)] bg-[var(--km-surface)] px-2 text-[11px] font-semibold text-[var(--km-text)] hover:bg-[var(--km-surface-muted)] cursor-pointer"
                           >
                             <CreditCard className="h-3.5 w-3.5 text-[var(--km-primary)]" />
                             <span className="hidden sm:inline">CR80 Pass</span>
@@ -301,7 +305,7 @@ export function StudentDirectoryView({
                             onClick={() => void downloadBrandedQrPng(student)}
                             aria-label={`Download QR PNG for ${student.full_name}`}
                             title="Download 1000x1000 QR PNG"
-                            className="inline-flex h-9 sm:h-8 items-center gap-1 rounded-md border border-[var(--km-border-strong)] bg-[var(--km-surface)] px-2 text-[11px] font-semibold text-[var(--km-text)] hover:bg-[var(--km-surface-muted)] cursor-pointer"
+                            className="inline-flex min-h-[44px] sm:min-h-0 sm:h-8 items-center gap-1 rounded-md border border-[var(--km-border-strong)] bg-[var(--km-surface)] px-2 text-[11px] font-semibold text-[var(--km-text)] hover:bg-[var(--km-surface-muted)] cursor-pointer"
                           >
                             <Download className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
                             <span className="hidden md:inline">QR PNG</span>
@@ -318,7 +322,7 @@ export function StudentDirectoryView({
                                     : `Mark ${student.full_name} active`
                                 }
                                 title={student.status === 'Active' ? 'Mark Inactive' : 'Mark Active'}
-                                className="inline-flex h-9 w-9 sm:h-8 sm:w-8 items-center justify-center rounded-md text-[var(--km-text-muted)] hover:bg-[var(--km-surface-muted)] cursor-pointer"
+                                className="inline-flex min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 sm:h-8 sm:w-8 items-center justify-center rounded-md text-[var(--km-text-muted)] hover:bg-[var(--km-surface-muted)] cursor-pointer"
                               >
                                 {student.status === 'Active' ? (
                                   <UserX className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />

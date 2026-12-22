@@ -662,7 +662,7 @@ export function AttendanceWorkflowView({
                       setViewDate(nextDate);
                       setSessionDate(nextDate);
                     }}
-                    className="w-full rounded-lg border border-[var(--km-border-strong)] bg-[var(--km-surface-muted)]/60 pl-8 pr-2.5 py-2 text-base sm:text-xs font-mono-tabular font-semibold text-[var(--km-text)] focus:border-[var(--km-primary)] focus:outline-none"
+                    className="w-full rounded-lg border border-[var(--km-border-strong)] bg-[var(--km-surface-muted)]/60 pl-8 pr-2.5 py-2 text-base sm:text-xs font-mono-tabular font-semibold text-[var(--km-text)] focus:border-[var(--km-primary)]"
                   />
                 </div>
                 {viewDate !== today && (
@@ -696,7 +696,7 @@ export function AttendanceWorkflowView({
                   setLastFeedback(null);
                   setSelectedClassKey(e.target.value);
                 }}
-                className="w-full rounded-lg border border-[var(--km-border-strong)] bg-[var(--km-surface-muted)]/60 px-3 py-2 text-base sm:text-xs font-semibold text-[var(--km-text)] focus:border-[var(--km-primary)] focus:outline-none"
+                className="w-full rounded-lg border border-[var(--km-border-strong)] bg-[var(--km-surface-muted)]/60 px-3 py-2 text-base sm:text-xs font-semibold text-[var(--km-text)] focus:border-[var(--km-primary)]"
               >
                 {classList.length === 0 ? (
                   <option value="">No classes yet</option>
@@ -1018,7 +1018,7 @@ export function AttendanceWorkflowView({
                           }
                           onBlur={() => void handleSaveRemark(student)}
                           placeholder="Remark (e.g., Forgot ID, Medical excuse)…"
-                          className="w-full rounded-md border border-[var(--km-border)] bg-[var(--km-surface-muted)]/40 px-2.5 py-1 text-base sm:text-[11px] text-[var(--km-text)] placeholder-slate-500 dark:placeholder-slate-400 focus:border-[var(--km-primary)] focus:outline-none disabled:opacity-60"
+                          className="w-full rounded-md border border-[var(--km-border)] bg-[var(--km-surface-muted)]/40 px-2.5 py-1 text-base sm:text-[11px] text-[var(--km-text)] placeholder-slate-500 dark:placeholder-slate-400 focus:border-[var(--km-primary)] disabled:opacity-60"
                         />
                       </div>
                     );
