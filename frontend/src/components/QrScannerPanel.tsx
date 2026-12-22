@@ -515,7 +515,7 @@ export function QrScannerPanel({
               type="button"
               onClick={() => setScanMode('qr')}
               aria-pressed={scanMode === 'qr'}
-              className={`inline-flex h-7 items-center gap-1.5 rounded-md px-2.5 text-xs font-semibold transition-colors cursor-pointer ${
+              className={`inline-flex min-h-[44px] sm:min-h-0 sm:h-7 items-center gap-1.5 rounded-md px-2.5 text-xs font-semibold transition-colors cursor-pointer ${
                 scanMode === 'qr'
                   ? 'bg-[var(--km-surface)] text-[var(--km-text)] shadow-xs'
                   : 'text-[var(--km-text-muted)] hover:text-[var(--km-text)]'
@@ -528,7 +528,7 @@ export function QrScannerPanel({
               type="button"
               onClick={() => setScanMode('nfc')}
               aria-pressed={scanMode === 'nfc'}
-              className={`inline-flex h-7 items-center gap-1.5 rounded-md px-2.5 text-xs font-semibold transition-colors cursor-pointer ${
+              className={`inline-flex min-h-[44px] sm:min-h-0 sm:h-7 items-center gap-1.5 rounded-md px-2.5 text-xs font-semibold transition-colors cursor-pointer ${
                 scanMode === 'nfc'
                   ? 'bg-[var(--km-surface)] text-[var(--km-text)] shadow-xs'
                   : 'text-[var(--km-text-muted)] hover:text-[var(--km-text)]'
@@ -556,7 +556,7 @@ export function QrScannerPanel({
             onClick={onToggleSound}
             aria-label={soundEnabled ? 'Mute scan sounds' : 'Enable scan sounds'}
             title={soundEnabled ? 'Mute scan sounds' : 'Enable scan sounds'}
-            className="inline-flex h-8 items-center gap-1 rounded-lg border border-[var(--km-border-strong)] bg-[var(--km-surface-muted)] px-2.5 text-xs font-medium text-[var(--km-text)] hover:bg-[var(--km-surface)] cursor-pointer"
+            className="inline-flex min-h-[44px] sm:min-h-0 sm:h-8 items-center gap-1 rounded-lg border border-[var(--km-border-strong)] bg-[var(--km-surface-muted)] px-2.5 text-xs font-medium text-[var(--km-text)] hover:bg-[var(--km-surface)] cursor-pointer"
           >
             {soundEnabled ? (
               <Volume2 className="h-3.5 w-3.5 text-orange-600 dark:text-orange-400" />
@@ -570,7 +570,7 @@ export function QrScannerPanel({
             <button
               type="button"
               onClick={() => void handleToggleTorch()}
-              className={`inline-flex h-8 items-center gap-1 rounded-lg border px-2.5 text-xs font-semibold cursor-pointer ${
+              className={`inline-flex min-h-[44px] sm:min-h-0 sm:h-8 items-center gap-1 rounded-lg border px-2.5 text-xs font-semibold cursor-pointer ${
                 torchOn
                   ? 'border-amber-500 bg-amber-500 text-white'
                   : 'border-[var(--km-border-strong)] bg-[var(--km-surface-muted)] text-[var(--km-text)]'
@@ -588,7 +588,7 @@ export function QrScannerPanel({
               onClick={handleSwitchFacing}
               aria-label="Switch Front or Rear Camera"
               title="Switch Front / Rear Camera"
-              className="inline-flex h-8 items-center gap-1 rounded-lg border border-[var(--km-border-strong)] bg-[var(--km-surface-muted)] px-2.5 text-xs font-medium text-[var(--km-text)] hover:bg-[var(--km-surface)] disabled:opacity-50 cursor-pointer"
+              className="inline-flex min-h-[44px] sm:min-h-0 sm:h-8 items-center gap-1 rounded-lg border border-[var(--km-border-strong)] bg-[var(--km-surface-muted)] px-2.5 text-xs font-medium text-[var(--km-text)] hover:bg-[var(--km-surface)] disabled:opacity-50 cursor-pointer"
             >
               <SwitchCamera className="h-3.5 w-3.5" />
               <span>{facingMode === 'environment' ? 'Rear' : 'Front'}</span>
@@ -787,7 +787,7 @@ export function QrScannerPanel({
               value={manualCode}
               onChange={(e) => setManualCode(e.target.value)}
               placeholder="KM100-STU-001 or QR token"
-              className="w-full h-10 rounded-lg border border-[var(--km-border-strong)] bg-[var(--km-surface)] pl-9 pr-3 text-base sm:text-xs font-mono-tabular text-[var(--km-text)] placeholder-slate-500 dark:placeholder-slate-400 focus:border-[var(--km-primary)] disabled:opacity-50"
+              className="w-full h-11 sm:h-10 rounded-lg border border-[var(--km-border-strong)] bg-[var(--km-surface)] pl-9 pr-3 text-base sm:text-xs font-mono-tabular text-[var(--km-text)] placeholder:text-[var(--km-text-muted)] focus:border-[var(--km-primary)] disabled:opacity-50"
             />
           </div>
           <button

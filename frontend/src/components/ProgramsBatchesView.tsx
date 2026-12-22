@@ -264,7 +264,7 @@ export function ProgramsBatchesView({
                     disabled={isBusy || !editValue.trim()}
                     aria-label={`Save rename for ${batch}`}
                     title="Save"
-                    className="inline-flex h-8 w-8 sm:h-7 sm:w-7 items-center justify-center rounded text-emerald-600 hover:bg-emerald-50 dark:text-emerald-400 dark:hover:bg-emerald-950/60 disabled:opacity-50 cursor-pointer"
+                    className="inline-flex min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 sm:h-7 sm:w-7 items-center justify-center rounded text-emerald-600 hover:bg-emerald-50 dark:text-emerald-400 dark:hover:bg-emerald-950/60 disabled:opacity-50 cursor-pointer"
                   >
                     <Check className="h-3.5 w-3.5" />
                   </button>
@@ -274,7 +274,7 @@ export function ProgramsBatchesView({
                     disabled={isBusy}
                     aria-label="Cancel rename"
                     title="Cancel"
-                    className="inline-flex h-8 w-8 sm:h-7 sm:w-7 items-center justify-center rounded text-[var(--km-text-muted)] hover:bg-[var(--km-surface-muted)] cursor-pointer"
+                    className="inline-flex min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 sm:h-7 sm:w-7 items-center justify-center rounded text-[var(--km-text-muted)] hover:bg-[var(--km-surface-muted)] cursor-pointer"
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>
@@ -300,7 +300,7 @@ export function ProgramsBatchesView({
                       disabled={isBusy}
                       aria-label={`Edit ${batch}`}
                       title={`Edit ${batch}`}
-                      className="inline-flex h-8 w-8 sm:h-7 sm:w-7 items-center justify-center rounded text-[var(--km-text-muted)] hover:bg-[var(--km-surface)] hover:text-[var(--km-primary)] disabled:opacity-50 cursor-pointer"
+                      className="inline-flex min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 sm:h-7 sm:w-7 items-center justify-center rounded text-[var(--km-text-muted)] hover:bg-[var(--km-surface)] hover:text-[var(--km-primary)] disabled:opacity-50 cursor-pointer"
                     >
                       <Pencil className="h-3.5 w-3.5" />
                     </button>
@@ -310,7 +310,7 @@ export function ProgramsBatchesView({
                       disabled={isBusy}
                       aria-label={`Remove ${batch}`}
                       title={`Remove ${batch}`}
-                      className="inline-flex h-8 w-8 sm:h-7 sm:w-7 items-center justify-center rounded text-[var(--km-text-muted)] hover:bg-[var(--km-surface)] hover:text-rose-600 dark:hover:text-rose-400 disabled:opacity-50 cursor-pointer"
+                      className="inline-flex min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 sm:h-7 sm:w-7 items-center justify-center rounded text-[var(--km-text-muted)] hover:bg-[var(--km-surface)] hover:text-rose-600 dark:hover:text-rose-400 disabled:opacity-50 cursor-pointer"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
@@ -329,12 +329,12 @@ export function ProgramsBatchesView({
               value={newBatch}
               onChange={(e) => setNewBatch(e.target.value)}
               placeholder="New section (e.g., Section D)"
-              className="flex-1 rounded-lg border border-[var(--km-border-strong)] bg-[var(--km-surface)] px-3 py-2 text-base sm:text-xs text-[var(--km-text)] placeholder-slate-500 dark:placeholder-slate-400 focus:border-[var(--km-primary)]"
+              className="flex-1 min-h-[44px] sm:min-h-0 rounded-lg border border-[var(--km-border-strong)] bg-[var(--km-surface)] px-3 py-2 text-base sm:text-xs text-[var(--km-text)] placeholder:text-[var(--km-text-muted)] focus:border-[var(--km-primary)]"
             />
             <button
               type="submit"
               disabled={adding || !newBatch.trim()}
-              className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-[var(--km-primary)] hover:bg-[var(--km-primary-hover)] disabled:opacity-50 px-4 text-xs font-semibold text-white cursor-pointer"
+              className="inline-flex min-h-[44px] sm:min-h-0 sm:h-9 items-center justify-center gap-1.5 rounded-lg bg-[var(--km-primary)] hover:bg-[var(--km-primary-hover)] disabled:opacity-50 px-4 text-xs font-semibold text-white cursor-pointer"
             >
               <Plus className="h-3.5 w-3.5" />
               <span>Add</span>

@@ -1,10 +1,10 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import {
   ArrowRight,
   QrCode,
 } from 'lucide-react';
 import { DIPLOMA_PROGRAMS, PROGRAM_MAP } from '../constants/programs';
-import type { ClassSession, SessionAttendance, Student, UserProfile } from '../types';
+import type { ClassSession, ProgramCode, SessionAttendance, Student, UserProfile } from '../types';
 import { computeTrainingSummaries } from '../utils/analytics';
 import {
   formatHHMMTo12h,
@@ -32,10 +32,30 @@ export function DashboardView({
   onOpenSession,
 }: DashboardViewProps) {
   const today = getManilaDateString();
+  const [sessionProgramFilter, setSessionProgramFilter] = useState<ProgramCode | 'ALL'>('ALL');
+  const [showAllSessions, setShowAllSessions] = useState(false);
 
   const todaySessions = useMemo(
     () => sessions.filter((s) => s.session_date === today),
     [sessions, today]
+  );
+
+  const todayPrograms = useMemo(() => {
+    const counts = new Map<ProgramCode, number>();
+    for (const s of todaySessions) {
+      counts.set(s.program_code, (counts.get(s.program_code) ?? 0) + 1);
+    }
+    return Array.from(counts.entries());
+  }, [todaySessions]);
+
+  const filteredTodaySessions = useMemo(() => {
+    if (sessionProgramFilter === 'ALL') return todaySessions;
+    return todaySessions.filter((s) => s.program_code === sessionProgramFilter);
+  }, [todaySessions, sessionProgramFilter]);
+
+  const visibleTodaySessions = useMemo(
+    () => (showAllSessions ? filteredTodaySessions : filteredTodaySessions.slice(0, 6)),
+    [filteredTodaySessions, showAllSessions]
   );
 
   const recentScans = useMemo(() => {
@@ -112,80 +132,132 @@ export function DashboardView({
             </button>
           </div>
 
-          {todaySessions.length === 0 ? (
+          {todayPrograms.length > 1 && (
+            <div className="flex flex-wrap items-center gap-1.5 px-4 py-2.5 sm:px-5 border-b border-[var(--km-border)] bg-[var(--km-surface-muted)]/35">
+              <button
+                type="button"
+                onClick={() => {
+                  setSessionProgramFilter('ALL');
+                  setShowAllSessions(false);
+                }}
+                className={`min-h-[36px] sm:min-h-0 rounded-md px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
+                  sessionProgramFilter === 'ALL'
+                    ? 'bg-[var(--km-primary)] text-white'
+                    : 'bg-[var(--km-surface)] text-[var(--km-text-muted)] border border-[var(--km-border)] hover:text-[var(--km-text)]'
+                }`}
+              >
+                All ({todaySessions.length})
+              </button>
+              {todayPrograms.map(([code, count]) => (
+                <button
+                  key={code}
+                  type="button"
+                  onClick={() => {
+                    setSessionProgramFilter(code);
+                    setShowAllSessions(false);
+                  }}
+                  className={`min-h-[36px] sm:min-h-0 rounded-md px-2.5 py-1 font-mono-tabular text-[11px] font-semibold transition-colors cursor-pointer ${
+                    sessionProgramFilter === code
+                      ? 'bg-[var(--km-primary)] text-white'
+                      : 'bg-[var(--km-surface)] text-[var(--km-text-muted)] border border-[var(--km-border)] hover:text-[var(--km-text)]'
+                  }`}
+                >
+                  {code} ({count})
+                </button>
+              ))}
+            </div>
+          )}
+
+          {filteredTodaySessions.length === 0 ? (
             <div className="p-8 text-center text-xs text-[var(--km-text-muted)]">
               No sessions today
             </div>
           ) : (
-            <div className="divide-y divide-[var(--km-border)]">
-              {todaySessions.map((sess) => {
-                const prog = PROGRAM_MAP[sess.program_code];
-                const sessAtt = attendance.filter((a) => a.session_id === sess.id);
-                const cohortCount = students.filter(
-                  (s) =>
-                    s.status === 'Active' &&
-                    s.program_code === sess.program_code &&
-                    s.year_level === sess.year_level &&
-                    s.batch_section === sess.batch_section
-                ).length;
+            <div className="p-3.5 sm:p-4 space-y-3">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                {visibleTodaySessions.map((sess) => {
+                  const prog = PROGRAM_MAP[sess.program_code];
+                  const sessAtt = attendance.filter((a) => a.session_id === sess.id);
+                  const cohortCount = students.filter(
+                    (s) =>
+                      s.status === 'Active' &&
+                      s.program_code === sess.program_code &&
+                      s.year_level === sess.year_level &&
+                      s.batch_section === sess.batch_section
+                  ).length;
 
-                return (
-                  <div
-                    key={sess.id}
-                    className="px-4 py-3.5 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-[var(--km-surface-muted)]/40 transition-colors"
-                  >
-                    <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <span
-                          title={prog?.name}
-                          className="rounded border border-[var(--km-border-strong)] bg-[var(--km-surface)] px-1.5 py-0.5 font-mono-tabular text-[10px] font-bold text-[var(--km-text)]"
-                        >
-                          {sess.program_code}
-                        </span>
-                        <span className="text-[11px] font-medium text-slate-600 dark:text-slate-300">
-                          {sess.year_level} · {sess.batch_section}
-                        </span>
-                        <span
-                          className={`text-[10px] font-bold ${
-                            sess.status === 'open'
-                              ? 'text-emerald-700 dark:text-emerald-400'
-                              : 'text-[var(--km-text-muted)]'
-                          }`}
-                        >
-                          {sess.status === 'open' ? 'LIVE / OPEN' : 'FINALIZED'}
-                        </span>
+                  return (
+                    <div
+                      key={sess.id}
+                      className="rounded-lg border border-[var(--km-border)] bg-[var(--km-surface-muted)]/20 p-3 flex flex-col justify-between gap-2.5 hover:bg-[var(--km-surface-muted)]/50 transition-colors"
+                    >
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span
+                            title={prog?.name}
+                            className="rounded border border-[var(--km-border-strong)] bg-[var(--km-surface)] px-1.5 py-0.5 font-mono-tabular text-[10px] font-bold text-[var(--km-text)]"
+                          >
+                            {sess.program_code}
+                          </span>
+                          <span className="text-[11px] font-medium text-[var(--km-text-muted)]">
+                            {sess.year_level} · {sess.batch_section}
+                          </span>
+                          <span
+                            className={`text-[10px] font-bold ${
+                              sess.status === 'open'
+                                ? 'text-emerald-700 dark:text-emerald-400'
+                                : 'text-[var(--km-text-muted)]'
+                            }`}
+                          >
+                            {sess.status === 'open' ? 'LIVE / OPEN' : 'FINALIZED'}
+                          </span>
+                        </div>
+                        <h4 className="mt-1 text-xs font-bold text-[var(--km-text)] truncate">
+                          {sess.subject_title}
+                        </h4>
+                        <p className="mt-0.5 text-[11px] text-[var(--km-text-muted)] truncate">
+                          {sess.instructor_name}
+                          {sess.start_time ? ` · ${formatHHMMTo12h(sess.start_time)}` : ''} ·{' '}
+                          {sessAtt.length}/{cohortCount} recorded
+                        </p>
                       </div>
-                      <h4 className="mt-1 text-sm font-bold text-[var(--km-text)] truncate">
-                        {sess.subject_title}
-                      </h4>
-                      <p className="text-[11px] text-[var(--km-text-muted)]">
-                        Instructor: {sess.instructor_name}
-                        {sess.start_time ? ` · Start: ${formatHHMMTo12h(sess.start_time)}` : ''} ·{' '}
-                        {sessAtt.length}/{cohortCount} recorded
-                      </p>
-                    </div>
 
-                    {user.role !== 'admin' ? (
-                      <button
-                        type="button"
-                        onClick={() => onOpenSession(sess.id)}
-                        className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#2e2e30] dark:bg-[var(--km-primary)] hover:bg-[#3b3b3d] dark:hover:bg-[var(--km-primary-hover)] px-3 py-2 text-xs font-semibold text-white shrink-0 cursor-pointer"
-                      >
-                        <QrCode className="h-3.5 w-3.5" />
-                        <span>{sess.status === 'open' ? 'Open Scanner' : 'View Roll Call'}</span>
-                      </button>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => onNavigate('logs')}
-                        className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[var(--km-border-strong)] bg-[var(--km-surface)] hover:bg-[var(--km-surface-muted)] px-3 py-2 text-xs font-semibold text-[var(--km-text)] shrink-0 cursor-pointer"
-                      >
-                        <span>View Logs</span>
-                      </button>
-                    )}
-                  </div>
-                );
-              })}
+                      {user.role !== 'admin' ? (
+                        <button
+                          type="button"
+                          onClick={() => onOpenSession(sess.id)}
+                          className="inline-flex min-h-[40px] sm:min-h-0 items-center justify-center gap-1.5 rounded-lg bg-[#2e2e30] dark:bg-[var(--km-primary)] hover:bg-[#3b3b3d] dark:hover:bg-[var(--km-primary-hover)] px-3 py-1.5 text-xs font-semibold text-white cursor-pointer"
+                        >
+                          <QrCode className="h-3.5 w-3.5" />
+                          <span>{sess.status === 'open' ? 'Open Scanner' : 'View Roll Call'}</span>
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => onNavigate('logs')}
+                          className="inline-flex min-h-[40px] sm:min-h-0 items-center justify-center gap-1.5 rounded-lg border border-[var(--km-border-strong)] bg-[var(--km-surface)] hover:bg-[var(--km-surface-muted)] px-3 py-1.5 text-xs font-semibold text-[var(--km-text)] cursor-pointer"
+                        >
+                          <span>View Logs</span>
+                        </button>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+
+              {filteredTodaySessions.length > 6 && (
+                <div className="flex justify-center pt-1">
+                  <button
+                    type="button"
+                    onClick={() => setShowAllSessions((v) => !v)}
+                    className="inline-flex min-h-[40px] sm:min-h-0 items-center gap-1.5 rounded-lg border border-[var(--km-border-strong)] bg-[var(--km-surface)] hover:bg-[var(--km-surface-muted)] px-4 py-1.5 text-xs font-semibold text-[var(--km-text)] cursor-pointer"
+                  >
+                    {showAllSessions
+                      ? 'Show fewer sessions'
+                      : `Show all ${filteredTodaySessions.length} sessions`}
+                  </button>
+                </div>
+              )}
             </div>
           )}
         </div>

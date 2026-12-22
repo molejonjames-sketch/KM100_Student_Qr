@@ -78,14 +78,38 @@ interface WorkspaceShellProps {
   user: UserProfile;
 }
 
+const TAB_STORAGE_KEY = 'km100-student-qr:active-tab';
+const ADMIN_TABS: TabKey[] = ['dashboard', 'attendance', 'students', 'programs', 'approvals', 'logs'];
+const INSTRUCTOR_TABS: TabKey[] = ['attendance', 'logs'];
+
+function getInitialTab(isAdmin: boolean): TabKey {
+  const fallback: TabKey = isAdmin ? 'dashboard' : 'attendance';
+  const allowed = isAdmin ? ADMIN_TABS : INSTRUCTOR_TABS;
+  try {
+    const saved = window.localStorage.getItem(TAB_STORAGE_KEY) as TabKey | null;
+    if (saved && allowed.includes(saved)) {
+      return saved;
+    }
+  } catch {
+    // Ignore storage errors
+  }
+  return fallback;
+}
+
 export function WorkspaceShell({ user }: WorkspaceShellProps) {
   const { signOut, isDemoMode, authNotice, clearAuthNotice, refreshProfile } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const isAdmin = user.role === 'admin';
 
-  const [activeTab, setActiveTab] = useState<TabKey>(
-    isAdmin ? 'dashboard' : 'attendance'
-  );
+  const [activeTab, setActiveTab] = useState<TabKey>(() => getInitialTab(isAdmin));
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(TAB_STORAGE_KEY, activeTab);
+    } catch {
+      // Ignore storage errors
+    }
+  }, [activeTab]);
   const [data, setData] = useState<AppDataBundle>({
     students: [],
     sessions: [],

@@ -145,7 +145,7 @@ export function AttendanceLogsView({
           <button
             type="button"
             onClick={() => setSemesterModalStudentId('ALL')}
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[var(--km-primary)] hover:bg-[var(--km-primary-hover)] px-3.5 text-xs font-semibold text-white cursor-pointer"
+            className="inline-flex min-h-[44px] sm:min-h-0 sm:h-9 items-center gap-1.5 rounded-lg bg-[var(--km-primary)] hover:bg-[var(--km-primary-hover)] px-3.5 text-xs font-semibold text-white cursor-pointer"
           >
             <CalendarDays className="h-4 w-4" />
             <span>Semester Report</span>
@@ -156,7 +156,7 @@ export function AttendanceLogsView({
             onClick={() =>
               void exportAttendanceSummaryToXlsx(filteredSummaries, filteredLogs, sessions, students)
             }
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[var(--km-border-strong)] bg-[var(--km-surface)] px-3.5 text-xs font-semibold text-[var(--km-text)] hover:bg-[var(--km-surface-muted)] cursor-pointer"
+            className="inline-flex min-h-[44px] sm:min-h-0 sm:h-9 items-center gap-1.5 rounded-lg border border-[var(--km-border-strong)] bg-[var(--km-surface)] px-3.5 text-xs font-semibold text-[var(--km-text)] hover:bg-[var(--km-surface-muted)] cursor-pointer"
           >
             <FileSpreadsheet className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
             <span>Export (.xlsx)</span>
@@ -165,7 +165,7 @@ export function AttendanceLogsView({
           <button
             type="button"
             onClick={() => exportScanHistoryToCsv(filteredLogs, sessions, students)}
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[var(--km-border-strong)] bg-[var(--km-surface)] px-3.5 text-xs font-semibold text-[var(--km-text)] hover:bg-[var(--km-surface-muted)] cursor-pointer"
+            className="inline-flex min-h-[44px] sm:min-h-0 sm:h-9 items-center gap-1.5 rounded-lg border border-[var(--km-border-strong)] bg-[var(--km-surface)] px-3.5 text-xs font-semibold text-[var(--km-text)] hover:bg-[var(--km-surface-muted)] cursor-pointer"
           >
             <Download className="h-4 w-4 text-[var(--km-primary)]" />
             <span>Logs (.csv)</span>
@@ -187,7 +187,7 @@ export function AttendanceLogsView({
                 key={key}
                 type="button"
                 onClick={() => setTab(key)}
-                className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                className={`min-h-[44px] sm:min-h-0 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
                   tab === key
                     ? 'bg-[var(--km-surface)] text-[var(--km-text)] border border-[var(--km-border)]'
                     : 'text-[var(--km-text-muted)] hover:text-[var(--km-text)] border border-transparent'
@@ -210,7 +210,7 @@ export function AttendanceLogsView({
                 key={key}
                 type="button"
                 onClick={() => setRange(key)}
-                className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                className={`min-h-[44px] sm:min-h-0 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
                   range === key
                     ? 'bg-[var(--km-surface)] text-[var(--km-text)] shadow-xs border border-[var(--km-border)]'
                     : 'text-[var(--km-text-muted)] hover:text-[var(--km-text)] border border-transparent'

@@ -301,7 +301,7 @@ export function InstructorApprovalsView({
               key={key}
               type="button"
               onClick={() => setStatusFilter(key)}
-              className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+              className={`min-h-[44px] sm:min-h-0 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
                 statusFilter === key
                   ? 'bg-[var(--km-surface)] text-[var(--km-text)] border border-[var(--km-border)] shadow-xs'
                   : 'text-[var(--km-text-muted)] hover:text-[var(--km-text)] border border-transparent'
@@ -320,7 +320,7 @@ export function InstructorApprovalsView({
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search name, email, or program…"
-            className="w-full rounded-lg border border-[var(--km-border-strong)] bg-[var(--km-surface)] pl-9 pr-3 py-1.5 text-base sm:text-xs text-[var(--km-text)] placeholder-slate-500 dark:placeholder-slate-400 focus:border-[var(--km-primary)]"
+            className="w-full rounded-lg border border-[var(--km-border-strong)] bg-[var(--km-surface)] pl-9 pr-3 py-1.5 text-base sm:text-xs text-[var(--km-text)] placeholder:text-[var(--km-text-muted)] focus:border-[var(--km-primary)]"
           />
         </div>
       </div>
