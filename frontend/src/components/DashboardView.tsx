@@ -7,6 +7,7 @@ import { DIPLOMA_PROGRAMS, PROGRAM_MAP } from '../constants/programs';
 import type { ClassSession, SessionAttendance, Student, UserProfile } from '../types';
 import { computeTrainingSummaries } from '../utils/analytics';
 import {
+  formatHHMMTo12h,
   formatManilaTime,
   formatSessionDateLabel,
   formatTrainingHours,
@@ -159,7 +160,7 @@ export function DashboardView({
                       </h4>
                       <p className="text-[11px] text-slate-500 dark:text-slate-400">
                         Instructor: {sess.instructor_name}
-                        {sess.start_time ? ` · Start: ${sess.start_time}` : ''} ·{' '}
+                        {sess.start_time ? ` · Start: ${formatHHMMTo12h(sess.start_time)}` : ''} ·{' '}
                         {sessAtt.length}/{cohortCount} recorded
                       </p>
                     </div>

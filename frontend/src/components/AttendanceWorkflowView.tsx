@@ -34,6 +34,7 @@ import { exportSessionRollCallToXlsx } from '../utils/export';
 import { resolveStudentFromScanValue } from '../utils/qr';
 import {
   evaluateScanStatus,
+  formatHHMMTo12h,
   formatManilaDateTime,
   formatManilaTime,
   formatSessionDateLabel,
@@ -823,7 +824,7 @@ export function AttendanceWorkflowView({
                 {selectedClass.start_time && (
                   <span className="inline-flex items-center gap-1 font-mono-tabular text-[11px] text-[var(--km-text-muted)]">
                     <Clock className="h-3 w-3" />
-                    Late after {selectedClass.start_time} (+{selectedClass.grace_minutes}m)
+                    Late after {formatHHMMTo12h(selectedClass.start_time)} (+{selectedClass.grace_minutes}m)
                   </span>
                 )}
               </div>
