@@ -375,9 +375,18 @@ export function InstructorSubjectsDrawer({
   );
 }
 
+function formatFullDayList(shortDays: string[]): string {
+  const full = shortDays.map((d) => SHORT_TO_FULL_DAY[d] ?? d);
+  if (full.length <= 1) return full[0] ?? '';
+  if (full.length === 2) return `${full[0]} and ${full[1]}`;
+  return `${full.slice(0, -1).join(', ')} and ${full[full.length - 1]}`;
+}
+
 function SubjectCard({ item, code }: { item: InstructorSubjectItem; code: string }) {
   const timeRange = formatScheduleRange(item.start_time, item.end_time);
   const dateLabel = formatSessionDateLabel(item.session_date);
+  const days = getItemDays(item);
+  const fullDaysLabel = days.length > 0 ? formatFullDayList(days) : '';
 
   return (
     <div className="rounded-xl border border-[var(--km-border)] bg-[var(--km-surface)] p-3.5 space-y-2 hover:border-[var(--km-border-strong)] transition-colors">
@@ -411,8 +420,8 @@ function SubjectCard({ item, code }: { item: InstructorSubjectItem; code: string
         <span className="inline-flex items-center gap-1.5 font-mono-tabular text-[var(--km-text)]">
           <CalendarDays className="h-3.5 w-3.5 text-[var(--km-primary)]" />
           <span>
-            {item.schedule_days && item.schedule_days.length > 1
-              ? `${item.schedule_days.join(', ')} · ${dateLabel}`
+            {item.schedule_days && item.schedule_days.length > 0
+              ? `${fullDaysLabel} · ${dateLabel}`
               : dateLabel}
           </span>
         </span>

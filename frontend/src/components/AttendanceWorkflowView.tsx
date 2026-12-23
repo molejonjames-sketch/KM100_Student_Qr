@@ -181,8 +181,15 @@ export function AttendanceWorkflowView({
     const map = new Map<string, ClassSession & { key: string }>();
     for (const s of sessions) {
       const key = getClassKey(s);
-      if (!map.has(key)) {
+      const existing = map.get(key);
+      if (!existing) {
         map.set(key, { ...s, key });
+      } else if (
+        (!existing.schedule_days || existing.schedule_days.length === 0) &&
+        s.schedule_days &&
+        s.schedule_days.length > 0
+      ) {
+        map.set(key, { ...existing, schedule_days: s.schedule_days });
       }
     }
     return Array.from(map.values());
@@ -249,6 +256,7 @@ export function AttendanceWorkflowView({
 
     const promise = onCreateSession({
       session_date: viewDate,
+      schedule_days: selectedClass.schedule_days,
       program_code: selectedClass.program_code,
       year_level: selectedClass.year_level,
       batch_section: selectedClass.batch_section,
@@ -837,28 +845,43 @@ export function AttendanceWorkflowView({
           )}
         </div>
 
-        {selectedClass && recordedDatesForClass.length > 0 && (
+        {selectedClass && (
           <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-[var(--km-border)]">
-            <span className="text-[11px] font-medium text-[var(--km-text-muted)] mr-1">
-              Recorded Dates for {selectedClass.subject_title}:
+            <span className="inline-flex items-center gap-1 rounded border border-orange-200 dark:border-orange-900/60 bg-orange-50 dark:bg-orange-950/40 px-2 py-0.5 font-mono-tabular text-[11px] font-semibold text-[var(--km-primary)] dark:text-orange-300 mr-1">
+              <Calendar className="h-3 w-3" />
+              <span>
+                {(activeSession?.schedule_days?.length
+                  ? activeSession.schedule_days
+                  : selectedClass.schedule_days?.length
+                  ? selectedClass.schedule_days
+                  : [getShortDayFromYmd((activeSession ?? selectedClass).session_date)]
+                ).join(', ')}
+              </span>
             </span>
-            {recordedDatesForClass.map((d) => (
-              <button
-                key={d}
-                type="button"
-                onClick={() => {
-                  setLastFeedback(null);
-                  setViewDate(d);
-                }}
-                className={`rounded-md border px-2 py-0.5 font-mono-tabular text-[11px] font-semibold transition-colors cursor-pointer ${
-                  viewDate === d
-                    ? 'border-[var(--km-primary)] bg-[var(--km-primary)] text-white'
-                    : 'border-[var(--km-border-strong)] bg-[var(--km-surface-muted)] text-[var(--km-text)] hover:border-[var(--km-primary)]'
-                }`}
-              >
-                {d === today ? `${d} (Today)` : d}
-              </button>
-            ))}
+            {recordedDatesForClass.length > 0 && (
+              <>
+                <span className="text-[11px] font-medium text-[var(--km-text-muted)] mr-1">
+                  Recorded Dates:
+                </span>
+                {recordedDatesForClass.map((d) => (
+                  <button
+                    key={d}
+                    type="button"
+                    onClick={() => {
+                      setLastFeedback(null);
+                      setViewDate(d);
+                    }}
+                    className={`rounded-md border px-2 py-0.5 font-mono-tabular text-[11px] font-semibold transition-colors cursor-pointer ${
+                      viewDate === d
+                        ? 'border-[var(--km-primary)] bg-[var(--km-primary)] text-white'
+                        : 'border-[var(--km-border-strong)] bg-[var(--km-surface-muted)] text-[var(--km-text)] hover:border-[var(--km-primary)]'
+                    }`}
+                  >
+                    {d === today ? `${d} (Today)` : d}
+                  </button>
+                ))}
+              </>
+            )}
           </div>
         )}
       </section>
@@ -973,7 +996,7 @@ export function AttendanceWorkflowView({
                 {/* Session Header */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[var(--km-border)] pb-3">
                   <div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       <span
                         title={PROGRAM_MAP[selectedClass.program_code]?.name}
                         className="rounded border border-[var(--km-border-strong)] bg-[var(--km-surface-muted)] px-1.5 py-0.5 font-mono-tabular text-[10px] font-bold text-[var(--km-text)]"
@@ -982,6 +1005,17 @@ export function AttendanceWorkflowView({
                       </span>
                       <span className="text-xs font-semibold text-[var(--km-text-muted)]">
                         {selectedClass.year_level} · {selectedClass.batch_section}
+                      </span>
+                      <span className="inline-flex items-center gap-1 rounded border border-orange-200 dark:border-orange-900/60 bg-orange-50 dark:bg-orange-950/40 px-1.5 py-0.5 font-mono-tabular text-[10px] font-semibold text-[var(--km-primary)] dark:text-orange-300">
+                        <Calendar className="h-3 w-3" />
+                        <span>
+                          {(activeSession?.schedule_days?.length
+                            ? activeSession.schedule_days
+                            : selectedClass.schedule_days?.length
+                            ? selectedClass.schedule_days
+                            : [getShortDayFromYmd((activeSession ?? selectedClass).session_date)]
+                          ).join(', ')}
+                        </span>
                       </span>
                     </div>
                     <h4 className="mt-1 text-sm font-bold text-[var(--km-text)]">

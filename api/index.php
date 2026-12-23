@@ -673,8 +673,32 @@ try {
         }
 
         $tz = new DateTimeZone('Asia/Manila');
-        $subjects = [];
+        $groupedSubjects = [];
         foreach ($sessionRows as $s) {
+            $subjKey = $s['program_code'] . '|' . $s['year_level'] . '|' . $s['batch_section'] . '|' . mb_strtolower(trim((string) $s['subject_title']));
+            $days = !empty($s['schedule_days'])
+                ? array_values(array_filter(explode(',', (string) $s['schedule_days'])))
+                : [];
+
+            if (isset($groupedSubjects[$subjKey])) {
+                // Keep the original/earliest session metadata, but merge any schedule_days
+                if (count($groupedSubjects[$subjKey]['schedule_days']) === 0 && count($days) > 0) {
+                    $groupedSubjects[$subjKey]['schedule_days'] = $days;
+                }
+                // Keep earliest session_date as the original created date
+                if ((string) $s['session_date'] < (string) $groupedSubjects[$subjKey]['session_date']) {
+                    $groupedSubjects[$subjKey]['session_date'] = $s['session_date'];
+                    if (!empty($s['session_date'])) {
+                        $dt = DateTimeImmutable::createFromFormat('Y-m-d', (string) $s['session_date'], $tz);
+                        if ($dt !== false) {
+                            $groupedSubjects[$subjKey]['day_name'] = $dt->format('l');
+                            $groupedSubjects[$subjKey]['day_short'] = $dt->format('D');
+                        }
+                    }
+                }
+                continue;
+            }
+
             $dayName = '';
             $dayShort = '';
             if (!empty($s['session_date'])) {
@@ -685,16 +709,14 @@ try {
                 }
             }
             $cKey = $s['program_code'] . '|' . $s['year_level'] . '|' . $s['batch_section'];
-            $subjects[] = [
+            $groupedSubjects[$subjKey] = [
                 'id' => $s['id'],
                 'subject_title' => $s['subject_title'],
                 'program_code' => $s['program_code'],
                 'year_level' => $s['year_level'],
                 'batch_section' => $s['batch_section'],
                 'session_date' => $s['session_date'],
-                'schedule_days' => !empty($s['schedule_days'])
-                    ? array_values(array_filter(explode(',', (string) $s['schedule_days'])))
-                    : [],
+                'schedule_days' => $days,
                 'day_name' => $dayName,
                 'day_short' => $dayShort,
                 'start_time' => $s['start_time'] ?? null,
@@ -705,7 +727,7 @@ try {
             ];
         }
 
-        json_response(['subjects' => $subjects]);
+        json_response(['subjects' => array_values($groupedSubjects)]);
     }
 
     if (
