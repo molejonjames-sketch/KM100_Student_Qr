@@ -165,6 +165,8 @@ export function AttendanceWorkflowView({
   const [deletingSession, setDeletingSession] = useState(false);
 
   // Scanner & Roll Call UI state
+  const [rollCallSearch, setRollCallSearch] = useState('');
+  const [rollCallStatusFilter, setRollCallStatusFilter] = useState<'ALL' | 'Pending' | AttendanceStatus>('ALL');
   const [mobilePane, setMobilePane] = useState<'scanner' | 'rollcall'>('scanner');
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [allowCrossCohort, setAllowCrossCohort] = useState(false);
@@ -507,6 +509,27 @@ export function AttendanceWorkflowView({
       remarks: nextRemark.trim(),
     });
   };
+
+  const filteredRoster = useMemo(() => {
+    const q = rollCallSearch.trim().toLowerCase();
+    return roster.filter(({ student, record }) => {
+      if (rollCallStatusFilter === 'Pending' && record) return false;
+      if (
+        rollCallStatusFilter !== 'ALL' &&
+        rollCallStatusFilter !== 'Pending' &&
+        record?.status !== rollCallStatusFilter
+      ) {
+        return false;
+      }
+      if (q) {
+        const match =
+          student.full_name.toLowerCase().includes(q) ||
+          student.student_code.toLowerCase().includes(q);
+        if (!match) return false;
+      }
+      return true;
+    });
+  }, [roster, rollCallSearch, rollCallStatusFilter]);
 
   const handleFinalizeSession = async (markPendingAbsent: boolean) => {
     if (!selectedClass) return;
@@ -1087,47 +1110,84 @@ export function AttendanceWorkflowView({
                   No students in cohort
                 </div>
               ) : (
-                <div className="rounded-lg border border-[var(--km-border)] divide-y divide-[var(--km-border)] max-h-[520px] overflow-y-auto">
-                  {roster.map(({ student, record }) => {
-                    const isScanned =
-                      record?.scan_method === 'qr' || record?.scan_method === 'manual_code';
-                    const currentRemark = remarkDrafts[student.id] ?? record?.remarks ?? '';
-
-                    return (
-                      <div
-                        key={student.id}
-                        className="px-3 py-2.5 bg-[var(--km-surface)] hover:bg-[var(--km-surface-muted)]/40 transition-colors space-y-2"
-                      >
-                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                          <div className="min-w-0 flex flex-wrap items-center gap-1.5">
-                            <span className="text-xs font-bold text-[var(--km-text)]">
-                              {student.full_name}
-                            </span>
-                            <span className="font-mono-tabular text-[11px] text-[var(--km-text-muted)]">
-                              {student.student_code}
-                            </span>
-                            {isScanned ? (
-                              <span className="inline-flex items-center gap-1 rounded bg-orange-100 dark:bg-orange-950/60 px-1.5 py-0.5 font-mono-tabular text-[10px] font-bold text-orange-800 dark:text-orange-300">
-                                <UserCheck className="h-3 w-3" />
-                                {formatManilaTime(record?.scanned_at)}
-                              </span>
-                            ) : record ? (
-                              <span className="rounded bg-[var(--km-surface-muted)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--km-text-muted)]">
-                                Manual
-                              </span>
-                            ) : (
-                              <span className="rounded bg-amber-100 dark:bg-amber-950/60 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800 dark:text-amber-300">
-                                Pending
-                              </span>
-                            )}
-                          </div>
-
-                          {/* Segmented Status Controls */}
-                          <div
-                            className="inline-grid grid-cols-4 rounded-md border border-[var(--km-border-strong)] bg-[var(--km-surface-muted)] p-0.5 shrink-0"
-                            role="group"
-                            aria-label={`Attendance status for ${student.full_name}`}
+                <>
+                  <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                    <input
+                      type="text"
+                      aria-label="Filter roll call students"
+                      value={rollCallSearch}
+                      onChange={(e) => setRollCallSearch(e.target.value)}
+                      placeholder="Search student name or ID…"
+                      className="flex-1 min-h-[40px] sm:min-h-0 rounded-lg border border-[var(--km-border-strong)] bg-[var(--km-surface)] px-3 py-1.5 text-base sm:text-xs text-[var(--km-text)] placeholder:text-[var(--km-text-muted)] focus:border-[var(--km-primary)]"
+                    />
+                    <div className="flex flex-wrap gap-1">
+                      {(['ALL', 'Pending', 'Present', 'Late', 'Absent', 'Excused'] as const).map(
+                        (st) => (
+                          <button
+                            key={st}
+                            type="button"
+                            onClick={() => setRollCallStatusFilter(st)}
+                            className={`min-h-[36px] sm:min-h-0 rounded-md px-2 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
+                              rollCallStatusFilter === st
+                                ? 'bg-[var(--km-primary)] text-white'
+                                : 'border border-[var(--km-border)] bg-[var(--km-surface-muted)] text-[var(--km-text-muted)] hover:text-[var(--km-text)]'
+                            }`}
                           >
+                            {st === 'ALL' ? 'All' : st}
+                          </button>
+                        )
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="rounded-lg border border-[var(--km-border)] divide-y divide-[var(--km-border)] max-h-[520px] overflow-y-auto">
+                    {filteredRoster.length === 0 ? (
+                      <div className="p-6 text-center text-xs text-[var(--km-text-muted)]">
+                        No matching students
+                      </div>
+                    ) : (
+                      filteredRoster.map(({ student, record }) => {
+                        const isScanned =
+                          record?.scan_method === 'qr' ||
+                          record?.scan_method === 'nfc' ||
+                          record?.scan_method === 'manual_code';
+                        const currentRemark = remarkDrafts[student.id] ?? record?.remarks ?? '';
+
+                        return (
+                          <div
+                            key={student.id}
+                            className="px-3 py-2.5 bg-[var(--km-surface)] hover:bg-[var(--km-surface-muted)]/40 transition-colors space-y-2"
+                          >
+                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                              <div className="min-w-0 flex flex-wrap items-center gap-1.5">
+                                <span className="text-xs font-bold text-[var(--km-text)]">
+                                  {student.full_name}
+                                </span>
+                                <span className="font-mono-tabular text-[11px] text-[var(--km-text-muted)]">
+                                  {student.student_code}
+                                </span>
+                                {isScanned ? (
+                                  <span className="inline-flex items-center gap-1 rounded bg-orange-100 dark:bg-orange-950/60 px-1.5 py-0.5 font-mono-tabular text-[10px] font-bold text-orange-800 dark:text-orange-300">
+                                    <UserCheck className="h-3 w-3" />
+                                    {formatManilaTime(record?.scanned_at)}
+                                  </span>
+                                ) : record ? (
+                                  <span className="rounded bg-[var(--km-surface-muted)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--km-text-muted)]">
+                                    Manual
+                                  </span>
+                                ) : (
+                                  <span className="rounded bg-amber-100 dark:bg-amber-950/60 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800 dark:text-amber-300">
+                                    Pending
+                                  </span>
+                                )}
+                              </div>
+
+                              {/* Segmented Status Controls */}
+                              <div
+                                className="inline-grid w-full sm:w-auto grid-cols-4 rounded-md border border-[var(--km-border-strong)] bg-[var(--km-surface-muted)] p-0.5 shrink-0"
+                                role="group"
+                                aria-label={`Attendance status for ${student.full_name}`}
+                              >
                             {(['Present', 'Late', 'Absent', 'Excused'] as AttendanceStatus[]).map(
                               (st) => {
                                 const selected = record?.status === st;
@@ -1179,8 +1239,10 @@ export function AttendanceWorkflowView({
                         />
                       </div>
                     );
-                  })}
+                  })
+                )}
                 </div>
+                </>
               )}
 
               {/* Finalize / Reopen Bar */}

@@ -335,7 +335,166 @@ export function InstructorApprovalsView({
         </div>
       ) : (
         <div className="rounded-xl border border-[var(--km-border)] bg-[var(--km-surface)] overflow-hidden">
-          <div className="overflow-x-auto">
+          {/* Mobile Card List */}
+          <div className="md:hidden divide-y divide-[var(--km-border)]">
+            {filtered.map((account) => {
+              const isBusy = busyId === account.id;
+              const isAdminAccount = account.role === 'admin';
+              const isEditingCourses = editingCoursesId === account.id;
+              const statusBadge =
+                account.approval_status === 'approved'
+                  ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
+                  : account.approval_status === 'rejected'
+                  ? 'bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300'
+                  : 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300';
+
+              return (
+                <div
+                  key={account.id}
+                  onClick={isAdminAccount ? undefined : () => setDrawerInstructor(account)}
+                  className={`p-3.5 space-y-3 ${
+                    isAdminAccount ? '' : 'active:bg-[var(--km-surface-muted)]/60 cursor-pointer'
+                  }`}
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <p className="font-semibold text-sm text-[var(--km-text)] truncate">
+                          {account.full_name}
+                        </p>
+                        <span
+                          className={`rounded border px-1.5 py-0.5 font-mono-tabular text-[10px] font-bold uppercase ${
+                            isAdminAccount
+                              ? 'border-orange-200 bg-orange-50 text-[var(--km-primary)] dark:border-orange-900/60 dark:bg-orange-950/50 dark:text-orange-300'
+                              : 'border-[var(--km-border-strong)] bg-[var(--km-surface-muted)] text-[var(--km-text-muted)]'
+                          }`}
+                        >
+                          {account.id === primaryAdminId ? 'PRIMARY ADMIN' : account.role}
+                        </span>
+                      </div>
+                      <p className="font-mono-tabular text-[11px] text-[var(--km-text-muted)] mt-0.5 truncate">
+                        {account.email}
+                      </p>
+                    </div>
+
+                    <span
+                      className={`shrink-0 rounded px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${statusBadge}`}
+                    >
+                      {account.approval_status}
+                    </span>
+                  </div>
+
+                  {!isAdminAccount && account.assigned_courses.length > 0 && (
+                    <div className="flex flex-wrap gap-1">
+                      {account.assigned_courses.map((c) => (
+                        <span
+                          key={c}
+                          className="rounded border border-[var(--km-border-strong)] bg-[var(--km-surface-muted)] px-1.5 py-0.5 font-mono-tabular text-[10px] font-bold text-[var(--km-text)]"
+                        >
+                          {c}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+
+                  {!isAdminAccount && (
+                    <div
+                      className="flex flex-wrap items-center gap-1.5"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      {account.approval_status !== 'approved' && (
+                        <button
+                          type="button"
+                          disabled={isBusy}
+                          onClick={() => void handleStatusChange(account.id, 'approved')}
+                          className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 px-3 text-xs font-semibold text-white cursor-pointer"
+                        >
+                          <CheckCircle2 className="h-3.5 w-3.5" />
+                          <span>Approve</span>
+                        </button>
+                      )}
+                      {account.approval_status === 'approved' && (
+                        <button
+                          type="button"
+                          disabled={isBusy}
+                          onClick={() => void handleToggleActive(account)}
+                          className={`inline-flex min-h-[40px] flex-1 items-center justify-center gap-1 rounded-lg border px-3 text-xs font-semibold cursor-pointer ${
+                            account.is_active === false
+                              ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                              : 'border-amber-200 bg-amber-50 text-amber-800'
+                          }`}
+                        >
+                          <span>{account.is_active === false ? 'Activate' : 'Deactivate'}</span>
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        disabled={isBusy}
+                        onClick={() =>
+                          setEditingCoursesId(isEditingCourses ? null : account.id)
+                        }
+                        className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-1 rounded-lg border border-[var(--km-border-strong)] bg-[var(--km-surface)] px-3 text-xs font-semibold text-[var(--km-text)] cursor-pointer"
+                      >
+                        <Pencil className="h-3.5 w-3.5" />
+                        <span>{isEditingCourses ? 'Done' : 'Courses'}</span>
+                      </button>
+                      <button
+                        type="button"
+                        disabled={isBusy}
+                        onClick={() => {
+                          setResetTarget(account);
+                          setResetPasswordValue('');
+                          setResetError(null);
+                          setShowResetPassword(false);
+                        }}
+                        aria-label={`Reset password for ${account.full_name}`}
+                        className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg border border-[var(--km-border-strong)] bg-[var(--km-surface)] text-[var(--km-text)] cursor-pointer"
+                      >
+                        <KeyRound className="h-4 w-4" />
+                      </button>
+                      <button
+                        type="button"
+                        disabled={isBusy}
+                        onClick={() => setDeleteTarget(account)}
+                        aria-label={`Delete ${account.full_name}`}
+                        className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg border border-rose-200 bg-rose-50 text-rose-700 cursor-pointer"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </div>
+                  )}
+
+                  {!isAdminAccount && isEditingCourses && (
+                    <div
+                      className="flex flex-wrap gap-1.5 pt-1"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      {DIPLOMA_PROGRAMS.map((prog) => {
+                        const assigned = account.assigned_courses.includes(prog.code);
+                        return (
+                          <button
+                            key={prog.code}
+                            type="button"
+                            disabled={isBusy}
+                            onClick={() => void handleToggleCourse(account, prog.code)}
+                            className={`min-h-[36px] rounded-md border px-2.5 py-1 font-mono-tabular text-[11px] font-bold cursor-pointer ${
+                              assigned
+                                ? 'border-[var(--km-primary)] bg-[var(--km-primary)] text-white'
+                                : 'border-[var(--km-border-strong)] bg-[var(--km-surface)] text-[var(--km-text-muted)]'
+                            }`}
+                          >
+                            {prog.code}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
                 <tr className="border-b border-[var(--km-border)] bg-[var(--km-surface-muted)] text-[11px] font-semibold uppercase tracking-wide text-[var(--km-text-muted)]">
