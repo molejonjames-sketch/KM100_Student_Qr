@@ -469,6 +469,7 @@ function start_api_session(): void
     );
 
     session_name('KM100_SESSID');
+    @ini_set('session.gc_maxlifetime', (string) (60 * 60 * 24 * 14));
     session_set_cookie_params([
         'lifetime' => 60 * 60 * 24 * 14, // 14 days
         'path' => '/',
@@ -572,6 +573,9 @@ function get_authenticated_profile(PDO $pdo): ?array
         $stmt->execute([$token]);
         $row = $stmt->fetch();
         if ($row) {
+            if (session_status() === PHP_SESSION_ACTIVE) {
+                $_SESSION['user_id'] = $row['id'];
+            }
             return normalize_profile($row, load_user_courses($pdo, $row['id']));
         }
     }

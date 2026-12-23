@@ -41,6 +41,7 @@ import {
   formatManilaTime,
   formatSessionDateLabel,
   getManilaDateString,
+  getManilaTimeHHMM,
 } from '../utils/time';
 import { QrScannerPanel, type ScanFeedback } from './QrScannerPanel';
 import { ModalDialog } from './ModalDialog';
@@ -621,7 +622,7 @@ export function AttendanceWorkflowView({
 
             <div>
               <span className="block text-[11px] font-semibold text-[var(--km-text)] mb-1.5">
-                Schedule Days (Select one or more)
+                Schedule Days
               </span>
               <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Schedule days">
                 {SCHEDULE_DAYS.map((day) => {
@@ -991,6 +992,29 @@ export function AttendanceWorkflowView({
                   )}
                 </span>
               </div>
+
+              {selectedClass &&
+                !isLocked &&
+                viewDate === today &&
+                selectedClass.end_time &&
+                getManilaTimeHHMM() >= selectedClass.end_time &&
+                counters.pending > 0 && (
+                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-200 dark:border-amber-900/60 bg-amber-50 dark:bg-amber-950/35 px-3.5 py-2.5 text-xs text-amber-900 dark:text-amber-200">
+                    <span className="font-semibold">
+                      Class ended at {formatHHMMTo12h(selectedClass.end_time)} · {counters.pending}{' '}
+                      unscanned
+                    </span>
+                    <button
+                      type="button"
+                      disabled={finalizing}
+                      onClick={() => void handleFinalizeSession(true)}
+                      className="inline-flex min-h-[36px] sm:min-h-0 items-center gap-1 rounded-md bg-amber-600 hover:bg-amber-700 disabled:opacity-50 px-3 py-1.5 text-xs font-semibold text-white cursor-pointer"
+                    >
+                      <CheckCircle2 className="h-3.5 w-3.5" />
+                      <span>Finalize &amp; Mark Absent</span>
+                    </button>
+                  </div>
+                )}
 
               <div className="rounded-xl border border-[var(--km-border)] bg-[var(--km-surface)] p-4 space-y-4">
                 {/* Session Header */}

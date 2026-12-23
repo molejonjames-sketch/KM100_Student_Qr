@@ -28,6 +28,15 @@ export function setAuthToken(token: string | null): void {
   }
 }
 
+export class ApiError extends Error {
+  status: number;
+  constructor(message: string, status: number) {
+    super(message);
+    this.name = 'ApiError';
+    this.status = status;
+  }
+}
+
 export async function apiRequest<T>(
   path: string,
   options: RequestInit = {}
@@ -55,9 +64,9 @@ export async function apiRequest<T>(
       data = JSON.parse(text);
     } catch {
       if (!response.ok) {
-        throw new Error(`Server error (${response.status}): ${text.slice(0, 160)}`);
+        throw new ApiError(`Server error (${response.status}): ${text.slice(0, 160)}`, response.status);
       }
-      throw new Error('Invalid JSON response from Laragon PHP backend.');
+      throw new ApiError('Invalid JSON response from Laragon PHP backend.', response.status);
     }
   }
 
@@ -69,7 +78,7 @@ export async function apiRequest<T>(
       typeof (data as { error?: unknown }).error === 'string'
         ? (data as { error: string }).error
         : `Request failed with status ${response.status}`;
-    throw new Error(errMsg);
+    throw new ApiError(errMsg, response.status);
   }
 
   return data as T;

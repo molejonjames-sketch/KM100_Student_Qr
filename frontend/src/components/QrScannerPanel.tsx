@@ -632,11 +632,8 @@ export function QrScannerPanel({
             {disabled
               ? 'Session Finalized'
               : nfcFocused
-              ? 'Ready — Tap NFC Card on Reader'
-              : 'Click Here to Activate NFC Reader'}
-          </p>
-          <p className="mt-1 text-xs text-[var(--km-text-muted)]">
-            USB NFC readers automatically type the Card UID and submit check-in.
+              ? 'Ready — Tap NFC Card'
+              : 'Click to Focus Reader'}
           </p>
           <div className="mt-3 flex items-center gap-2 max-w-sm mx-auto">
             <input
@@ -688,8 +685,8 @@ export function QrScannerPanel({
             <Camera className="mx-auto h-9 w-9 text-slate-400" />
             <p className="text-xs text-slate-300 max-w-xs mx-auto">
               {disabled
-                ? 'This class session is finalized. Reopen it to resume live QR scanning.'
-                : 'Start the camera to scan student QR badges automatically.'}
+                ? 'Session finalized'
+                : 'Camera idle'}
             </p>
             {!disabled && (
               <button

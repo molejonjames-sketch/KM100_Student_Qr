@@ -12,7 +12,7 @@ import type {
   YearLevel,
 } from '../types';
 import { computeSessionDurationMinutes } from '../utils/time';
-import { API_BASE_URL, apiRequest, setAuthToken } from './apiClient';
+import { API_BASE_URL, ApiError, apiRequest, setAuthToken } from './apiClient';
 
 export interface AppDataBundle {
   students: Student[];
@@ -109,8 +109,10 @@ export async function getCurrentUserProfile(): Promise<UserProfile | null> {
       return null;
     }
     return normalizeProfile(raw);
-  } catch {
-    setAuthToken(null);
+  } catch (err) {
+    if (err instanceof ApiError && err.status === 401) {
+      setAuthToken(null);
+    }
     return null;
   }
 }

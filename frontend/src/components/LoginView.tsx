@@ -6,7 +6,6 @@ import {
   Database,
   Eye,
   EyeOff,
-  GraduationCap,
   Lock,
   Mail,
   Moon,
@@ -473,11 +472,6 @@ export function LoginView() {
               </p>
             </div>
           )}
-        </div>
-
-        <div className="mt-5 flex items-center justify-center gap-2 text-xs text-[var(--km-text-muted)]">
-          <GraduationCap className="h-4 w-4" />
-          <span>Students check in via QR badge — no login required.</span>
         </div>
       </main>
     </div>

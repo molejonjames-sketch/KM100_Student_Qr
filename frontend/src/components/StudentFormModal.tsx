@@ -328,9 +328,6 @@ export function StudentFormModal({
               placeholder="Tap NFC card on reader or enter UID (e.g., 04A1B2C3)"
               className="w-full rounded-lg border border-[var(--km-border-strong)] bg-[var(--km-surface)] px-3 py-2 text-base sm:text-sm font-mono-tabular uppercase text-[var(--km-text)] placeholder:normal-case placeholder:font-sans placeholder:text-[var(--km-text-muted)] focus:border-[var(--km-primary)]"
             />
-            <p className="mt-1 text-[11px] text-[var(--km-text-muted)]">
-              Click this field and tap the student&apos;s NFC card on your USB reader to bind its UID automatically.
-            </p>
           </div>
 
           <div className="flex items-center justify-end gap-2 border-t border-[var(--km-border)] pt-4">

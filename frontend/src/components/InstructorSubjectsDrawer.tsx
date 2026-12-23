@@ -324,14 +324,7 @@ export function InstructorSubjectsDrawer({
             <div className="rounded-xl border border-dashed border-[var(--km-border-strong)] p-8 text-center">
               <BookOpen className="mx-auto h-7 w-7 text-[var(--km-text-muted)] mb-2" />
               <p className="text-sm font-semibold text-[var(--km-text)]">
-                {subjects.length === 0
-                  ? 'No assigned subjects yet'
-                  : 'No subjects match this day filter'}
-              </p>
-              <p className="mt-1 text-xs text-[var(--km-text-muted)]">
-                {subjects.length === 0
-                  ? `Sessions created by ${instructor.full_name} will appear here with their schedule.`
-                  : 'Switch to All Subjects to view every scheduled class.'}
+                {subjects.length === 0 ? 'No assigned subjects' : 'No matching subjects'}
               </p>
             </div>
           ) : viewMode === 'list' ? (

@@ -197,21 +197,21 @@ export function WorkspaceShell({ user }: WorkspaceShellProps) {
     }> = [
       { key: 'dashboard', label: 'Dashboard', shortLabel: 'Dashboard', icon: LayoutDashboard },
       ...(!isAdmin
-        ? [{ key: 'attendance' as TabKey, label: 'QR & Roll Call', shortLabel: 'Scan', icon: QrCode }]
+        ? [{ key: 'attendance' as TabKey, label: 'Attendance', shortLabel: 'Scan', icon: QrCode }]
         : []),
       { key: 'students', label: 'Students', shortLabel: 'Students', icon: Users },
-      { key: 'logs', label: 'Attendance & Hours', shortLabel: 'Hours', icon: BarChart3 },
+      { key: 'logs', label: 'Attendance', shortLabel: 'Hours', icon: BarChart3 },
     ];
     if (isAdmin) {
       base.splice(2, 0, {
         key: 'programs',
-        label: 'Programs & Batches',
+        label: 'Programs',
         shortLabel: 'Programs',
         icon: BookOpen,
       });
       base.splice(3, 0, {
         key: 'approvals',
-        label: 'Staff & Approvals',
+        label: 'Approvals',
         shortLabel: 'Staff',
         icon: UserCheck,
         badge: pendingInstructorCount,
